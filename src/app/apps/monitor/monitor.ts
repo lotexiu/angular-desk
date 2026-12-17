@@ -9,6 +9,8 @@ import type { TBenchmarkMessage } from '../../../atlas/apps/monitor/benchmarks.w
 import { METRICS_REFRESH_CHOICES } from '../../../atlas/core/declarations'
 import { desk } from '../../../atlas/core/desk'
 import { backgroundCost, domNodes, effectCost, frameTime, framesPerSecond, heapMegabytes, longFrames, longTaskMilliseconds, longTasks, memorySupported, metricsRefresh, totalFrames } from '../../../atlas/core/metrics'
+import { profileSnapshot } from '../../../atlas/core/profiles'
+import type { TRenderProfile } from '../../../atlas/core/profiles'
 import { liveBlurLimit } from '../../../atlas/core/quality'
 import { reportRender, threadCostOf, threads } from '../../../atlas/core/threads'
 import type { TThreadInfo } from '../../../atlas/core/threads'
@@ -77,19 +79,29 @@ export class MonitorOverviewView {
 	readonly summaryText = computed(() => (Number.isNaN(this.summary().p95) ? '—' : `${this.summary().p95.toFixed(1)} ms`))
 }
 
+type TProcessRow = { readonly managed: TManagedWindow<TAppWindowData>; readonly profile: TRenderProfile | undefined; readonly share: number }
+
 @Component({
 	selector: 'tr[lxProcessRow]',
 	changeDetection: ChangeDetectionStrategy.OnPush,
 	template: `
-		<td><strong>{{ managed().data.app.title }}</strong></td>
-		<td class="mono">{{ state() }}</td>
-		<td class="small muted">{{ managed().data.app.category }}</td>
-		<td class="small muted">{{ managed().data.app.libraries.length }}</td>
+		<td><strong>{{ row().managed.data.app.title }}</strong></td>
+		<td class="mono">{{ row().profile?.renders ?? 0 }}</td>
+		<td class="mono">{{ lastText() }}</td>
+		<td class="mono">{{ averageText() }}</td>
+		<td class="mono">{{ totalText() }}</td>
+		<td style="min-width: 80px"><div style="height: 8px; background: var(--outline); border-radius: 999px"><div [style.width.%]="row().share" style="height: 100%; background: var(--accent); border-radius: 999px"></div></div></td>
+		<td class="small muted">{{ row().managed.data.app.libraries.length }}</td>
 	`,
 })
 export class ProcessRowView {
-	readonly managed = input.required<TManagedWindow<TAppWindowData>>()
-	readonly state = track(this.managed, (managed) => managed.frame.state())
+	readonly row = input.required<TProcessRow>()
+	readonly lastText = computed(() => (this.row().profile === undefined ? '—' : `${this.row().profile!.lastMilliseconds.toFixed(1)} ms`))
+	readonly averageText = computed(() => {
+		const profile = this.row().profile
+		return profile === undefined || profile.renders === 0 ? '—' : `${(profile.totalMilliseconds / profile.renders).toFixed(1)} ms`
+	})
+	readonly totalText = computed(() => (this.row().profile === undefined ? '—' : `${this.row().profile!.totalMilliseconds.toFixed(0)} ms`))
 }
 
 @Component({
@@ -98,13 +110,13 @@ export class ProcessRowView {
 	changeDetection: ChangeDetectionStrategy.OnPush,
 	template: `
 		<div class="page">
-			<p class="muted small">No Angular a detecção de mudanças só revisa os componentes cujos signals mudaram, então não há contagem de renders por janela. A tabela mostra o estado de cada janela e quantas libs o app usa.</p>
+			<p class="muted small">Cada janela é observada pelas mudanças que o Angular aplica no DOM dela: quantas atualizações recebeu e quanto custou o recálculo de layout de cada uma. Quem atualiza demais aparece no topo.</p>
 			<div class="card" style="overflow: auto">
 				<table style="width: 100%; border-collapse: collapse; font-size: 12px">
-					<thead><tr class="muted" style="text-align: left"><th>Janela</th><th>Estado</th><th>Categoria</th><th>Libs</th></tr></thead>
+					<thead><tr class="muted" style="text-align: left"><th>Janela</th><th>Atualizações</th><th>Última</th><th>Média</th><th>Total</th><th>Parte</th><th>Libs</th></tr></thead>
 					<tbody>
-						@for (managed of ordered(); track managed.id) {
-							<tr lxProcessRow [managed]="managed"></tr>
+						@for (row of rows(); track row.managed.id) {
+							<tr lxProcessRow [row]="row"></tr>
 						}
 					</tbody>
 				</table>
@@ -114,7 +126,15 @@ export class ProcessRowView {
 })
 export class MonitorProcessesView {
 	readonly windows = fromReactive(desk.windows)
-	readonly ordered = computed(() => [...this.windows()].sort((left, right) => left.data.app.title.localeCompare(right.data.app.title)))
+	readonly profiles = fromReactive(profileSnapshot)
+	readonly rows = computed<TProcessRow[]>(() => {
+		const profiles = this.profiles()
+		const withProfile = this.windows().map((managed) => ({ managed, profile: profiles.get(managed.data.app.id) }))
+		const grandTotal = withProfile.reduce((sum, entry) => sum + (entry.profile?.totalMilliseconds ?? 0), 0)
+		return withProfile
+			.map((entry) => ({ ...entry, share: grandTotal === 0 ? 0 : ((entry.profile?.totalMilliseconds ?? 0) / grandTotal) * 100 }))
+			.sort((left, right) => (right.profile?.totalMilliseconds ?? 0) - (left.profile?.totalMilliseconds ?? 0))
+	})
 }
 
 @Component({

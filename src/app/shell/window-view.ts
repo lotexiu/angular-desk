@@ -5,6 +5,7 @@ import { GestureUtils } from '@lotexiu/dom'
 import type { TManagedWindow, TResizeDirection } from '@lotexiu/typescript'
 import { openHelpTopic } from '../../atlas/apps/help/state'
 import { currentWorkspace, desk, workspaceOf } from '../../atlas/core/desk'
+import { observeWindowUpdates } from '../../atlas/core/window-updates'
 import { liveBlurLimit } from '../../atlas/core/quality'
 import type { TAppWindowData } from '../../atlas/core/types'
 import { glassRefracts } from '../../atlas/themes/glass/support'
@@ -64,7 +65,7 @@ const DIRECTIONS: readonly TResizeDirection[] = ['n', 's', 'e', 'w', 'ne', 'nw',
 					<button class="window-button" data-kind="close" aria-label="Fechar" title="Fechar" (click)="close()"><lx-icon name="X" [size]="14" /></button>
 				</span>
 			</header>
-			<div class="window-body">
+			<div #body class="window-body">
 				<ng-container *ngComponentOutlet="content(); inputs: contentInputs()" />
 			</div>
 			@if (showInfo()) {
@@ -81,6 +82,7 @@ export class WindowView {
 	readonly directions = DIRECTIONS
 	readonly showInfo = signal(false)
 	readonly section = viewChild<ElementRef<HTMLElement>>('root')
+	readonly body = viewChild<ElementRef<HTMLElement>>('body')
 	readonly app = computed(() => this.managed().data.app)
 	readonly content = computed(() => APP_COMPONENTS.get(this.app().id) ?? (this.app().category === 'meus' ? UserAppWindowView : PendingAppView))
 	readonly contentInputs = computed(() => (this.app().category === 'meus' ? { appId: this.app().id } : undefined))
@@ -109,6 +111,11 @@ export class WindowView {
 			const section = this.section()
 			if (section === undefined) return
 			onCleanup(GestureUtils.windowFrame(section.nativeElement, this.managed().frame))
+		})
+		afterRenderEffect((onCleanup) => {
+			const body = this.body()
+			if (body === undefined) return
+			onCleanup(observeWindowUpdates(body.nativeElement, this.app().id))
 		})
 	}
 

@@ -3,7 +3,9 @@ import { fromReactive } from '@lotexiu/angular'
 import { wallpaper, wallpaperEnabled } from '../../atlas/core/wallpaper'
 import { desk } from '../../atlas/core/desk'
 import { cursorChoice } from '../../atlas/core/panel'
+import { startMetrics } from '../../atlas/core/metrics'
 import { installSounds } from '../../atlas/core/sounds'
+import { followViewport } from '../../atlas/core/viewport'
 import { BackdropView } from './backdrop'
 import { ContextMenuHostView } from './context-menu-host'
 import { DesktopIconsView } from './desktop-icons'
@@ -59,6 +61,10 @@ export class DesktopView {
 		})
 		effect((onCleanup) => {
 			onCleanup(installSounds())
+		})
+		effect((onCleanup) => {
+			const stops = [startMetrics(), followViewport()]
+			onCleanup(() => stops.forEach((stop) => stop()))
 		})
 		effect((onCleanup) => {
 			let frame = 0
