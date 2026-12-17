@@ -17,6 +17,7 @@ import { VirtualLabView } from './virtual/virtual'
 import { WallpaperLabView } from './papel-de-parede/papel-de-parede'
 import { ViewerLabView } from './visualizador/visualizador'
 import { LifeLabView } from './vida/vida'
+import { ChartsLabView } from './graficos/graficos'
 import { VitrineView } from './vitrine/vitrine'
 
 export const APP_COMPONENTS = new Map<string, Type<unknown>>([
@@ -39,4 +40,5 @@ export const APP_COMPONENTS = new Map<string, Type<unknown>>([
 	['papel-de-parede', WallpaperLabView],
 	['visualizador', ViewerLabView],
 	['vida', LifeLabView],
+	['graficos', ChartsLabView],
 ])
