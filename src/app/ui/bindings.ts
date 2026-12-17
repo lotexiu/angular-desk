@@ -1,8 +1,9 @@
 import { Directive, effect, ElementRef, inject, input } from '@angular/core'
+import type { WritableSignal } from '@angular/core'
 import type { OnInit } from '@angular/core'
 import type { Signal } from '@angular/core'
-import { PointerUtils } from '@lotexiu/dom'
-import type { LayerStack } from '@lotexiu/typescript'
+import { GestureUtils, PointerUtils, ScrollUtils } from '@lotexiu/dom'
+import type { LayerStack, PanZoom, Virtualizer } from '@lotexiu/typescript'
 
 type TKeyboardTarget = { keydown(event: KeyboardEvent): unknown }
 
@@ -62,5 +63,45 @@ export class LxAutofocus {
 	constructor() {
 		const element = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement
 		queueMicrotask(() => element.focus())
+	}
+}
+
+@Directive({ selector: '[lxPanZoom]' })
+export class LxPanZoom {
+	readonly lxPanZoom = input.required<PanZoom>()
+
+	constructor() {
+		const element = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement
+		effect((onCleanup) => onCleanup(GestureUtils.panZoom(element, this.lxPanZoom())))
+	}
+}
+
+@Directive({ selector: '[lxVirtualize]' })
+export class LxVirtualize {
+	readonly lxVirtualize = input.required<Virtualizer>()
+
+	constructor() {
+		const element = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement
+		effect((onCleanup) => onCleanup(ScrollUtils.virtualize(element, this.lxVirtualize())))
+	}
+}
+
+type TElementSize = { readonly width: number; readonly height: number }
+
+@Directive({ selector: '[lxSize]' })
+export class LxSize {
+	readonly lxSize = input.required<WritableSignal<TElementSize>>()
+
+	constructor() {
+		const element = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement
+		effect((onCleanup) => {
+			const target = this.lxSize()
+			const measure = () => target.set({ width: element.clientWidth, height: element.clientHeight })
+			measure()
+			if (typeof ResizeObserver === 'undefined') return
+			const observer = new ResizeObserver(measure)
+			observer.observe(element)
+			onCleanup(() => observer.disconnect())
+		})
 	}
 }

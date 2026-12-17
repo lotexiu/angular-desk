@@ -12,6 +12,11 @@ import { SettingsLabView } from './configuracoes/configuracoes'
 import { WindowLabView } from './janelas/janelas'
 import { ClockLabView } from './relogio/relogio'
 import { ThemesView } from './temas/temas'
+import { FeedbackView } from './feedback/feedback'
+import { VirtualLabView } from './virtual/virtual'
+import { WallpaperLabView } from './papel-de-parede/papel-de-parede'
+import { ViewerLabView } from './visualizador/visualizador'
+import { LifeLabView } from './vida/vida'
 import { VitrineView } from './vitrine/vitrine'
 
 export const APP_COMPONENTS = new Map<string, Type<unknown>>([
@@ -29,4 +34,9 @@ export const APP_COMPONENTS = new Map<string, Type<unknown>>([
 	['configuracoes', SettingsLabView],
 	['calendario', CalendarLabView],
 	['relogio', ClockLabView],
+	['feedback', FeedbackView],
+	['lista-virtual', VirtualLabView],
+	['papel-de-parede', WallpaperLabView],
+	['visualizador', ViewerLabView],
+	['vida', LifeLabView],
 ])

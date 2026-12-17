@@ -8,7 +8,7 @@ export const FEEDBACK_TARGETS = [
 	{ value: 'angular-desk', label: 'A vitrine (angular-desk)' },
 	{ value: 'typescript', label: 'Biblioteca @lotexiu/typescript' },
 	{ value: 'dom', label: 'Biblioteca @lotexiu/dom' },
-	{ value: 'react', label: 'Biblioteca @lotexiu/angular' },
+	{ value: 'angular', label: 'Biblioteca @lotexiu/angular' },
 	{ value: 'br', label: 'Biblioteca @lotexiu/br' },
 ] as const
 
