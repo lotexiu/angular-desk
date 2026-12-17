@@ -28,6 +28,7 @@ export class TabButtonView {
 
 @Component({
 	selector: 'lx-tabs',
+	host: { style: 'display: contents' },
 	imports: [LxPart, LxKeys, TabButtonView, NgTemplateOutlet],
 	changeDetection: ChangeDetectionStrategy.OnPush,
 	template: `

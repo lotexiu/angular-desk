@@ -18,6 +18,10 @@ import { WallpaperLabView } from './papel-de-parede/papel-de-parede'
 import { ViewerLabView } from './visualizador/visualizador'
 import { LifeLabView } from './vida/vida'
 import { ChartsLabView } from './graficos/graficos'
+import { MonitorView } from './monitor/monitor'
+import { BrowserLabView } from './navegador/navegador'
+import { AppCreatorView } from './criador/criador'
+import { EqualizerLabView } from './equalizador/equalizador'
 import { VitrineView } from './vitrine/vitrine'
 
 export const APP_COMPONENTS = new Map<string, Type<unknown>>([
@@ -41,4 +45,8 @@ export const APP_COMPONENTS = new Map<string, Type<unknown>>([
 	['visualizador', ViewerLabView],
 	['vida', LifeLabView],
 	['graficos', ChartsLabView],
+	['monitor', MonitorView],
+	['navegador', BrowserLabView],
+	['criador', AppCreatorView],
+	['equalizador', EqualizerLabView],
 ])

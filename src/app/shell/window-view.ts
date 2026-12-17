@@ -12,6 +12,7 @@ import { frameMarkup } from '../../atlas/themes/backdrops'
 import { deskTheme } from '../../atlas/themes/engine'
 import type { TStyleInfo } from '../../atlas/themes/types'
 import { APP_COMPONENTS } from '../apps/app-components'
+import { UserAppWindowView } from '../apps/criador/criador'
 import { PendingAppView } from '../apps/pending-app'
 import { LxHtml } from '../ui/bindings'
 import { IconView } from '../ui/icon'
@@ -64,7 +65,7 @@ const DIRECTIONS: readonly TResizeDirection[] = ['n', 's', 'e', 'w', 'ne', 'nw',
 				</span>
 			</header>
 			<div class="window-body">
-				<ng-container *ngComponentOutlet="content()" />
+				<ng-container *ngComponentOutlet="content(); inputs: contentInputs()" />
 			</div>
 			@if (showInfo()) {
 				<lx-window-info [app]="app()" />
@@ -81,7 +82,8 @@ export class WindowView {
 	readonly showInfo = signal(false)
 	readonly section = viewChild<ElementRef<HTMLElement>>('root')
 	readonly app = computed(() => this.managed().data.app)
-	readonly content = computed(() => APP_COMPONENTS.get(this.app().id) ?? PendingAppView)
+	readonly content = computed(() => APP_COMPONENTS.get(this.app().id) ?? (this.app().category === 'meus' ? UserAppWindowView : PendingAppView))
+	readonly contentInputs = computed(() => (this.app().category === 'meus' ? { appId: this.app().id } : undefined))
 	readonly rectangle = track(this.managed, (managed) => managed.frame.frame())
 	readonly state = track(this.managed, (managed) => managed.frame.state())
 	readonly maximized = computed(() => this.state() === 'maximized')

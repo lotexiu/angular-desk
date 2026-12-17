@@ -22,7 +22,7 @@ O app consome as bibliotecas do monorepo (`workspace:*`):
 - `src/app/ui/` — os controles visuais em cima dos controles headless.
 - `src/app/apps/` — um componente por exemplo, ligados ao catálogo em `app-components.ts`.
 
-Exemplos que ainda não foram portados para o Angular mostram um aviso na janela; a vitrine React já tem todos.
+Os 24 exemplos da vitrine React estão portados, inclusive o efeito de lente do mouse.
 
 ## Comandos
 
