@@ -1,8 +1,15 @@
-import { ApplicationConfig, provideBrowserGlobalErrorListeners } from '@angular/core';
-import { provideRouter } from '@angular/router';
-
-import { routes } from './app.routes';
+import { ApplicationConfig, provideAppInitializer, provideBrowserGlobalErrorListeners } from '@angular/core'
+import { CATALOG_ORDER, registerCatalog } from '../atlas/apps/catalog'
+import { initWallpaper } from '../atlas/core/wallpaper'
+import { initThemeEngine } from '../atlas/themes/engine'
 
 export const appConfig: ApplicationConfig = {
-  providers: [provideBrowserGlobalErrorListeners(), provideRouter(routes)],
-};
+	providers: [
+		provideBrowserGlobalErrorListeners(),
+		provideAppInitializer(() => {
+			initThemeEngine()
+			initWallpaper()
+			registerCatalog(CATALOG_ORDER.map((definition) => definition.id))
+		}),
+	],
+}

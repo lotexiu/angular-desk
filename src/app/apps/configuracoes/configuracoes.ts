@@ -1,0 +1,105 @@
+import { ChangeDetectionStrategy, Component, input } from '@angular/core'
+import { RadioGroup, Slider, Switch } from '@lotexiu/typescript'
+import { lockScreen } from '../../../atlas/core/lock'
+import { doNotDisturb, notify } from '../../../atlas/core/notifications'
+import { CURSOR_CHOICES, cursorChoice, PANEL_ALIGNMENTS, PANEL_POSITIONS, PANEL_SIZE, panelAlignment, panelAutoHide, panelFitContent, panelFloating, panelFrameRate, panelLabels, panelPosition, panelSize } from '../../../atlas/core/panel'
+import { restoreDefaultShortcuts } from '../../../atlas/core/shortcuts'
+import { soundsEnabled } from '../../../atlas/core/sounds'
+import { RadioGroupView, SliderView, SwitchView } from '../../ui/controls'
+import { IconView } from '../../ui/icon'
+import { PageHeaderView } from '../../ui/page-header'
+
+const LABELS: Readonly<Record<string, string>> = {
+	bottom: 'Embaixo',
+	top: 'Em cima',
+	left: 'Esquerda',
+	right: 'Direita',
+	start: 'Início',
+	center: 'Centro',
+	default: 'Do sistema',
+	neon: 'Neon',
+	pixel: 'Pixel',
+	large: 'Grande',
+}
+
+const labelOf = (key: string) => LABELS[key]
+
+@Component({
+	selector: 'lx-setting',
+	changeDetection: ChangeDetectionStrategy.OnPush,
+	template: `
+		<div class="row">
+			<span class="small" style="width: 170px">{{ label() }}</span>
+			<div class="grow"><ng-content /></div>
+		</div>
+	`,
+})
+export class SettingView {
+	readonly label = input.required<string>()
+}
+
+@Component({
+	selector: 'lx-settings-lab',
+	imports: [PageHeaderView, SettingView, RadioGroupView, SliderView, SwitchView, IconView],
+	changeDetection: ChangeDetectionStrategy.OnPush,
+	template: `
+		<div class="page">
+			<lx-page-header title="Configurações" summary="Cada opção é um signal guardado no navegador; os controles headless escrevem direto nele e a mesa reage." />
+			<div class="card">
+				<h3>Painel</h3>
+				<lx-setting label="Posição"><lx-radio-group [control]="position" /></lx-setting>
+				<lx-setting label="Alinhamento"><lx-radio-group [control]="alignment" /></lx-setting>
+				<lx-setting label="Altura ou largura"><lx-slider [control]="size" label="Altura ou largura do painel" /></lx-setting>
+				<lx-setting label="Flutuante"><lx-switch [control]="floating" label="Painel flutuante" /></lx-setting>
+				<lx-setting label="Largura só do conteúdo"><lx-switch [control]="fitContent" label="Largura só do conteúdo" /></lx-setting>
+				<lx-setting label="Ocultar automaticamente"><lx-switch [control]="autoHide" label="Ocultar automaticamente" /></lx-setting>
+				<lx-setting label="Nome nas tarefas"><lx-switch [control]="labels" label="Nome nas tarefas" /></lx-setting>
+				<lx-setting label="Mostrar fps"><lx-switch [control]="frameRate" label="Mostrar fps" /></lx-setting>
+			</div>
+			<div class="card">
+				<h3>Cursor</h3>
+				<lx-radio-group [control]="cursor" />
+			</div>
+			<div class="card">
+				<h3>Sons e notificações</h3>
+				<lx-setting label="Sons do sistema"><lx-switch [control]="sounds" label="Sons do sistema" /></lx-setting>
+				<lx-setting label="Não perturbe"><lx-switch [control]="silence" label="Não perturbe" /></lx-setting>
+				<div class="row">
+					<button type="button" class="btn" (click)="testNotification()"><lx-icon name="Bell" /> Testar notificação</button>
+				</div>
+			</div>
+			<div class="card">
+				<h3>Sessão</h3>
+				<div class="row">
+					<button type="button" class="btn" (click)="lock()"><lx-icon name="Lock" /> Bloquear tela</button>
+					<button type="button" class="btn" (click)="restoreShortcuts()">Restaurar atalhos padrão</button>
+				</div>
+			</div>
+		</div>
+	`,
+})
+export class SettingsLabView {
+	readonly position = new RadioGroup<string, string>({ items: PANEL_POSITIONS, label: labelOf, value: panelPosition })
+	readonly alignment = new RadioGroup<string, string>({ items: PANEL_ALIGNMENTS, label: labelOf, value: panelAlignment })
+	readonly cursor = new RadioGroup<string, string>({ items: CURSOR_CHOICES, label: labelOf, value: cursorChoice })
+	readonly size = new Slider({ min: PANEL_SIZE.MINIMUM, max: PANEL_SIZE.MAXIMUM, step: 2, value: panelSize, format: (value) => `${value}px` })
+	readonly floating = new Switch({ value: panelFloating })
+	readonly fitContent = new Switch({ value: panelFitContent })
+	readonly autoHide = new Switch({ value: panelAutoHide })
+	readonly labels = new Switch({ value: panelLabels })
+	readonly frameRate = new Switch({ value: panelFrameRate })
+	readonly sounds = new Switch({ value: soundsEnabled })
+	readonly silence = new Switch({ value: doNotDisturb })
+
+	testNotification(): void {
+		notify('Teste', 'É assim que uma notificação aparece.')
+	}
+
+	lock(): void {
+		lockScreen()
+	}
+
+	restoreShortcuts(): void {
+		restoreDefaultShortcuts()
+	}
+}

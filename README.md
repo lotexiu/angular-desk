@@ -1,59 +1,35 @@
-# AngularDesk
+# angular-desk — Atlas em Angular
 
-This project was generated using [Angular CLI](https://github.com/angular/angular-cli) version 22.1.3.
+Vitrine das bibliotecas `@lotexiu/*` feita com Angular: uma mesa de trabalho com janelas arrastáveis, barra de tarefas, menu de aplicativos, temas e exemplos vivos de cada recurso.
 
-## Development server
+**Ver funcionando:** https://lotexiu.github.io/ts-monorepo/angular-desk/
 
-To start a local development server, run:
+As outras vitrines do mesmo projeto: [react-desk](https://lotexiu.github.io/ts-monorepo/react-desk/).
 
-```bash
-ng serve
-```
+## O que é
 
-Once the server is running, open your browser and navigate to `http://localhost:4200/`. The application will automatically reload whenever you modify any of the source files.
+O app consome as bibliotecas do monorepo (`workspace:*`):
 
-## Code scaffolding
+- `@lotexiu/typescript` — controles headless, janelas, tema, escalas, máscaras, tempo.
+- `@lotexiu/dom` — ponteiro, foco, flutuantes, canvas em worker, variáveis CSS.
+- `@lotexiu/angular` — `fromReactive`, `track` e a diretiva `lxPart`, que ligam os signals da lib aos do Angular.
+- `@lotexiu/br` — CPF, CNPJ, CEP.
 
-Angular CLI includes powerful code scaffolding tools. To generate a new component, run:
+## Como está organizado
 
-```bash
-ng generate component component-name
-```
+- `src/atlas/` — tudo o que não depende de framework: núcleo da mesa, temas e CSS, efeitos, programas de canvas e a lógica de cada exemplo. É o mesmo código das outras vitrines.
+- `src/app/shell/` — a mesa em Angular: janelas, barra de tarefas, menu, relógio, notificações, bloqueio.
+- `src/app/ui/` — os controles visuais em cima dos controles headless.
+- `src/app/apps/` — um componente por exemplo, ligados ao catálogo em `app-components.ts`.
 
-For a complete list of available schematics (such as `components`, `directives`, or `pipes`), run:
+Exemplos que ainda não foram portados para o Angular mostram um aviso na janela; a vitrine React já tem todos.
 
-```bash
-ng generate --help
-```
-
-## Building
-
-To build the project run:
+## Comandos
 
 ```bash
-ng build
+pnpm install
+pnpm start        # ng serve
+pnpm build        # build de produção
 ```
 
-This will compile your project and store the build artifacts in the `dist/` directory. By default, the production build optimizes your application for performance and speed.
-
-## Running unit tests
-
-To execute unit tests with the [Vitest](https://vitest.dev/) test runner, use the following command:
-
-```bash
-ng test
-```
-
-## Running end-to-end tests
-
-For end-to-end (e2e) testing, run:
-
-```bash
-ng e2e
-```
-
-Angular CLI does not come with an end-to-end testing framework by default. You can choose one that suits your needs.
-
-## Additional Resources
-
-For more information on using the Angular CLI, including detailed command references, visit the [Angular CLI Overview and Command Reference](https://angular.dev/tools/cli) page.
+As bibliotecas são lidas da pasta `dist` de cada pacote: depois de mudar uma biblioteca, rode `pnpm build` nela.
