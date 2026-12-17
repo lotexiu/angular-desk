@@ -3,7 +3,7 @@ import { fromReactive } from '@lotexiu/angular'
 import { signal as reactiveSignal, Tabs } from '@lotexiu/typescript'
 import { EqualizerEngine } from '../../../atlas/apps/equalizador/engine'
 import { activeBands } from '../../../atlas/apps/equalizador/filters'
-import { SPECTRUM_RATES } from '../../../atlas/apps/equalizador/limits'
+import { DEFAULT_VOLUME, SPECTRUM_RATES } from '../../../atlas/apps/equalizador/limits'
 import type { TRecipe } from '../../../atlas/apps/equalizador/presets'
 import { applyBands, equalizerBands, equalizerComparison, equalizerEnabled, equalizerPreamp, hearingComparison } from '../../../atlas/apps/equalizador/state'
 import { TabsView } from '../../ui/navigation-controls'
@@ -66,7 +66,7 @@ import { EqualizerSources } from './sources'
 })
 export class EqualizerLabView {
 	readonly engine = new EqualizerEngine()
-	readonly volumeValue = reactiveSignal(0.6)
+	readonly volumeValue = reactiveSignal(DEFAULT_VOLUME)
 	readonly spectrumShown = reactiveSignal(true)
 	readonly spectrumRate = reactiveSignal<string | undefined>(String(SPECTRUM_RATES[1]))
 	readonly sections = new Tabs<unknown, string>({

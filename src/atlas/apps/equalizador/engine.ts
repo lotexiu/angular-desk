@@ -1,4 +1,5 @@
 import { AnalogBandUtils } from '@lotexiu/typescript'
+import { DEFAULT_VOLUME } from './limits'
 import { createDemoLoop } from './demo-loop'
 import type { TBand } from './types'
 import { PROCESSOR_NAME, PROCESSOR_SOURCE } from './worklet'
@@ -33,7 +34,7 @@ export class EqualizerEngine {
 	#graphPromise: Promise<TGraph> | null = null
 	#source: AudioNode | null = null
 	#stream: MediaStream | null = null
-	#settings: TEqualizerSettings = { bands: [], preamp: 0, volume: 0.6 }
+	#settings: TEqualizerSettings = { bands: [], preamp: 0, volume: DEFAULT_VOLUME }
 	#outputDevice = ''
 	#audible = true
 	#request = 0
