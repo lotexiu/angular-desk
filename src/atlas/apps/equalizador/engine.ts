@@ -1,9 +1,10 @@
-import { BiquadUtils } from '@lotexiu/typescript'
-import type { TBiquadFilter } from '@lotexiu/typescript'
+import { AnalogBandUtils } from '@lotexiu/typescript'
 import { createDemoLoop } from './demo-loop'
+import type { TBand } from './types'
+import { PROCESSOR_NAME, PROCESSOR_SOURCE } from './worklet'
 
 export type TEqualizerSettings = {
-	readonly filters: readonly Required<TBiquadFilter>[]
+	readonly bands: readonly TBand[]
 	readonly preamp: number
 	readonly volume: number
 }
@@ -13,7 +14,7 @@ export type TAnalysers = { readonly before: AnalyserNode; readonly after: Analys
 type TGraph = TAnalysers & {
 	readonly context: AudioContext
 	readonly input: GainNode
-	readonly preamp: GainNode
+	readonly processor: AudioWorkletNode
 	readonly output: GainNode
 }
 
@@ -29,10 +30,10 @@ const routeTo = async (context: AudioContext, deviceId: string) => {
 
 export class EqualizerEngine {
 	#graph: TGraph | null = null
-	#filters: BiquadFilterNode[] = []
+	#graphPromise: Promise<TGraph> | null = null
 	#source: AudioNode | null = null
 	#stream: MediaStream | null = null
-	#settings: TEqualizerSettings = { filters: [], preamp: 0, volume: 0.6 }
+	#settings: TEqualizerSettings = { bands: [], preamp: 0, volume: 0.6 }
 	#outputDevice = ''
 	#audible = true
 	#request = 0
@@ -45,17 +46,8 @@ export class EqualizerEngine {
 	apply(settings: TEqualizerSettings) {
 		this.#settings = settings
 		if (this.#graph === null) return
-		const { context, preamp, output } = this.#graph
-		const active = settings.filters
-		if (active.length !== this.#filters.length) this.#rebuild(active.length)
-		active.forEach((band, index) => {
-			const filter = this.#filters[index]
-			filter.type = band.type
-			filter.frequency.setTargetAtTime(band.frequency, context.currentTime, SMOOTHING_SECONDS)
-			filter.gain.setTargetAtTime(band.gain, context.currentTime, SMOOTHING_SECONDS)
-			filter.Q.setTargetAtTime(BiquadUtils.nodeQuality(band.type, band.quality), context.currentTime, SMOOTHING_SECONDS)
-		})
-		preamp.gain.setTargetAtTime(10 ** (settings.preamp / 20), context.currentTime, SMOOTHING_SECONDS)
+		const { context, processor, output } = this.#graph
+		processor.port.postMessage({ gain: 10 ** (settings.preamp / 20), sections: AnalogBandUtils.digitalSections(settings.bands, context.sampleRate) })
 		output.gain.setTargetAtTime(this.#audible ? settings.volume : 0, context.currentTime, SMOOTHING_SECONDS)
 	}
 
@@ -119,9 +111,9 @@ export class EqualizerEngine {
 	dispose() {
 		this.#closed = true
 		this.stop()
-		void this.#graph?.context.close()
+		void this.#graphPromise?.then((graph) => graph.context.close())
 		this.#graph = null
-		this.#filters = []
+		this.#graphPromise = null
 	}
 
 	#begin() {
@@ -130,19 +122,26 @@ export class EqualizerEngine {
 	}
 
 	async #resume(): Promise<TGraph> {
-		this.#graph ??= this.#create()
-		const graph = this.#graph
+		this.#graphPromise ??= this.#create()
+		const graph = await this.#graphPromise
+		if (!this.#closed) this.#graph = graph
 		if (this.#outputDevice !== '') await routeTo(graph.context, this.#outputDevice)
 		await graph.context.resume()
 		return graph
 	}
 
-	#create(): TGraph {
+	async #create(): Promise<TGraph> {
 		const context = new AudioContext()
+		const moduleAddress = URL.createObjectURL(new Blob([PROCESSOR_SOURCE], { type: 'text/javascript' }))
+		try {
+			await context.audioWorklet.addModule(moduleAddress)
+		} finally {
+			URL.revokeObjectURL(moduleAddress)
+		}
 		const input = context.createGain()
-		const preamp = context.createGain()
 		const before = context.createAnalyser()
 		const after = context.createAnalyser()
+		const processor = new AudioWorkletNode(context, PROCESSOR_NAME, { outputChannelCount: [2], channelCount: 2, channelCountMode: 'explicit' })
 		const output = context.createGain()
 		const limiter = context.createDynamicsCompressor()
 		for (const analyser of [before, after]) {
@@ -152,21 +151,12 @@ export class EqualizerEngine {
 		limiter.threshold.value = -3
 		limiter.ratio.value = 20
 		input.connect(before)
-		input.connect(preamp)
-		preamp.connect(after)
+		input.connect(processor)
+		processor.connect(after)
 		after.connect(output)
 		output.connect(limiter)
 		limiter.connect(context.destination)
-		return { context, input, preamp, before, after, output, sampleRate: context.sampleRate }
-	}
-
-	#rebuild(count: number) {
-		const graph = this.#graph!
-		graph.preamp.disconnect()
-		this.#filters.forEach((filter) => filter.disconnect())
-		this.#filters = Array.from({ length: count }, () => graph.context.createBiquadFilter())
-		const last = this.#filters.reduce<AudioNode>((previous, filter) => previous.connect(filter), graph.preamp)
-		last.connect(graph.after)
+		return { context, input, processor, before, after, output, sampleRate: context.sampleRate }
 	}
 
 	#playBuffer(graph: TGraph, buffer: AudioBuffer) {

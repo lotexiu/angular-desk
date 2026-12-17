@@ -1,16 +1,21 @@
-import { BIQUAD_TYPES, computed, signal, writable } from '@lotexiu/typescript'
-import type { TBiquadType } from '@lotexiu/typescript'
+import { computed, signal, writable } from '@lotexiu/typescript'
 import { isBetween, isBoolean, isOneOf, persistedSignal } from '../../core/persisted'
 import { headroomFor } from './filters'
+import { BAND_KIND_KEYS } from './kinds'
+import type { TBandKind } from './kinds'
 import { LIMITS, clamp } from './limits'
 import { DEFAULT_PRESET, PRESETS } from './presets'
 import type { TBand, TComparison, TCurvePoint, TProfile, TSetting } from './types'
 
+const DEFAULT_WIDTH = 4
+const DEFAULT_QUALITY = 1.5
+
 const normalize = (band: TBand): TBand => ({
 	type: band.type,
-	frequency: Math.round(clamp(band.frequency, LIMITS.frequency)),
+	frequency: Math.round(clamp(band.frequency, LIMITS.storedFrequency) * 10) / 10,
 	gain: Math.round(clamp(band.gain, LIMITS.gain) * 10) / 10,
 	quality: Math.round(clamp(band.quality, LIMITS.quality) * 100) / 100,
+	width: Math.round(clamp(band.width ?? DEFAULT_WIDTH, LIMITS.width) * 10) / 10,
 	slope: Math.round(clamp(band.slope ?? 1, LIMITS.slope)),
 	solo: band.solo === true,
 	mute: band.mute === true,
@@ -18,18 +23,18 @@ const normalize = (band: TBand): TBand => ({
 
 const isBand = (stored: unknown): boolean => {
 	const band = stored as Partial<TBand> | null
-	return typeof band === 'object' && band !== null && BIQUAD_TYPES.includes(band.type as TBiquadType) && [band.frequency, band.gain, band.quality].every((value) => Number.isFinite(value))
+	return typeof band === 'object' && band !== null && BAND_KIND_KEYS.includes(band.type as TBandKind) && [band.frequency, band.gain, band.quality, band.width].every((value) => Number.isFinite(value))
 }
 
 const isBandList = (stored: unknown): boolean => Array.isArray(stored) && stored.length > 0 && stored.length <= LIMITS.bands && stored.every(isBand)
 
 const isSetting = (stored: unknown): boolean => stored === null || (typeof stored === 'object' && isBandList((stored as TSetting).bands) && Number.isFinite((stored as TSetting).preamp))
 
-export const equalizerBands = persistedSignal<readonly TBand[]>('atlas.equalizer.bands', PRESETS[DEFAULT_PRESET].bands, isBandList)
+export const equalizerBands = persistedSignal<readonly TBand[]>('atlas.equalizer.bands.analog', PRESETS[DEFAULT_PRESET].bands, isBandList)
 export const equalizerPreamp = persistedSignal('atlas.equalizer.preamp', 0, isBetween(LIMITS.preamp.minimum, LIMITS.preamp.maximum))
 export const equalizerEnabled = persistedSignal('atlas.equalizer.enabled', true, isBoolean)
 export const equalizerProfile = persistedSignal<TProfile>('atlas.equalizer.profile', 'output', isOneOf(['output', 'input']))
-const parkedSetting = persistedSignal<TSetting | null>('atlas.equalizer.parked', null, isSetting)
+const parkedSetting = persistedSignal<TSetting | null>('atlas.equalizer.parked.analog', null, isSetting)
 export const equalizerChosenBand = signal(0)
 export const equalizerUndo = signal<TSetting | undefined>(undefined)
 export const equalizerComparison = signal<TComparison | undefined>(undefined)
@@ -57,7 +62,7 @@ export function updateBand(index: number, changes: Partial<TBand>) {
 export function addBand(frequency: number, gain: number): number | undefined {
 	const bands = equalizerBands()
 	if (bands.length >= LIMITS.bands) return undefined
-	equalizerBands.set([...bands, normalize({ type: 'peaking', frequency, gain, quality: 1.4, slope: 1, solo: bands.some((band) => band.solo), mute: false })])
+	equalizerBands.set([...bands, normalize({ type: 'bell', frequency, gain, quality: DEFAULT_QUALITY, width: DEFAULT_WIDTH, slope: 1, solo: bands.some((band) => band.solo), mute: false })])
 	equalizerChosenBand.set(bands.length)
 	return bands.length
 }
@@ -75,7 +80,7 @@ export function spreadBands(count: number): readonly TBand[] {
 		const lower = LIMITS.frequency.minimum * ratio ** index
 		const upper = lower * ratio
 		const center = (lower + upper) / 2
-		return normalize({ type: 'peaking', frequency: center, gain: 0, quality: center / (upper - lower), slope: 1, solo: false, mute: false })
+		return normalize({ type: 'bell', frequency: center, gain: 0, quality: center / (upper - lower), width: DEFAULT_WIDTH, slope: 1, solo: false, mute: false })
 	})
 }
 
@@ -83,7 +88,7 @@ export function setBandCount(requested: number) {
 	const count = Math.round(clamp(requested, { minimum: 1, maximum: LIMITS.bands }))
 	const bands = equalizerBands()
 	const spread = spreadBands(count)
-	const untouched = bands.every((band) => band.type === 'peaking' && band.gain === 0 && !band.mute && !band.solo)
+	const untouched = bands.every((band) => band.type === 'bell' && band.gain === 0 && !band.mute && !band.solo)
 	equalizerBands.set(untouched ? spread : spread.map((band, index) => bands[index] ?? band))
 }
 
@@ -136,6 +141,7 @@ const selectedField = <Field extends keyof TBand>(field: Field) => writable<TBan
 export const selectedType = selectedField('type')
 export const selectedGain = selectedField('gain')
 export const selectedQuality = selectedField('quality')
+export const selectedWidth = selectedField('width')
 
 export const selectedSlope = writable<string | undefined>(
 	() => String(selectedBand().slope),
@@ -156,7 +162,7 @@ export const selectedPitch = writable<number>(
 	(ratio) => updateBand(equalizerSelected(), { frequency: frequencyOfPitch(ratio) }),
 )
 
-const shapeOf = (bands: readonly TBand[]) => JSON.stringify(bands.map(({ type, frequency, gain, quality, slope }) => [type, frequency, gain, quality, slope]))
+const shapeOf = (bands: readonly TBand[]) => JSON.stringify(bands.map(({ type, frequency, gain, quality, width, slope }) => [type, frequency, gain, quality, width, slope]))
 
 const presetShapes = Object.entries(PRESETS).map(([key, preset]) => [key, shapeOf([...preset.bands].map(normalize).sort((left, right) => left.frequency - right.frequency))] as const)
 

@@ -245,6 +245,7 @@ p { margin: 0; }
 .equalizer .tab { padding-block: 4px; }
 .equalizer-message { flex: 1 1 180px; min-width: 0; margin: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .equalizer-line { flex-wrap: nowrap; gap: 8px; }
+.equalizer [data-off] { opacity: 0.35; }
 .equalizer-line[data-typed] .slider-track ~ span { display: none; }
 .equalizer-label { flex: none; width: 46px; }
 .equalizer-number { width: 74px; flex: none; }

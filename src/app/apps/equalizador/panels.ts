@@ -1,14 +1,15 @@
 import { ChangeDetectionStrategy, Component, computed, effect, ElementRef, input, output, viewChild } from '@angular/core'
 import { fromReactive, LxPart } from '@lotexiu/angular'
-import { BIQUAD_GAIN_TYPES, computed as reactiveComputed, Disclosure, Select, signal as reactiveSignal, Slider, Switch, TextField, writable } from '@lotexiu/typescript'
+import { AnalogBandUtils, computed as reactiveComputed, Disclosure, Select, signal as reactiveSignal, Slider, Switch, TextField, writable } from '@lotexiu/typescript'
 import type { TWritable } from '@lotexiu/typescript'
 import { FileUtils } from '@lotexiu/dom'
 import { activeBands, headroomFor, peakOf } from '../../../atlas/apps/equalizador/filters'
 import { readCurve, readEasyEffects, writeEasyEffects, writeEqualizerApo } from '../../../atlas/apps/equalizador/formats'
 import { regionOf, TYPE_GUIDE } from '../../../atlas/apps/equalizador/guide-texts'
+import { BAND_KIND_KEYS, BAND_KINDS, hasGain, hasSlope, usesControl } from '../../../atlas/apps/equalizador/kinds'
 import { clamp, LIMITS, SPECTRUM_RATES } from '../../../atlas/apps/equalizador/limits'
 import { PRESETS } from '../../../atlas/apps/equalizador/presets'
-import { addBand, applySetting, currentSetting, distributeBands, equalizerBands, equalizerComparison, equalizerEnabled, equalizerPreamp, equalizerProfile, equalizerSelected, equalizerUndo, flattenGains, formatFrequency, frequencyOfPitch, hearingComparison, measurementCurve, originalShown, removeBand, resetBand, selectBand, selectedGain, selectedKey, selectedLineShown, selectedPitch, selectedPreset, selectedQuality, selectedSlope, selectedType, setBandCount, targetCurve, undoSetting, updateBand } from '../../../atlas/apps/equalizador/state'
+import { addBand, applySetting, currentSetting, distributeBands, equalizerBands, equalizerComparison, equalizerEnabled, equalizerPreamp, equalizerProfile, equalizerSelected, equalizerUndo, flattenGains, formatFrequency, frequencyOfPitch, hearingComparison, measurementCurve, originalShown, removeBand, resetBand, selectBand, selectedGain, selectedKey, selectedLineShown, selectedPitch, selectedPreset, selectedQuality, selectedSlope, selectedType, selectedWidth, setBandCount, targetCurve, undoSetting, updateBand } from '../../../atlas/apps/equalizador/state'
 import type { TBand, TComparison, TCurvePoint } from '../../../atlas/apps/equalizador/types'
 import { SelectView } from '../../ui/choice-controls'
 import { SliderView, SwitchView, TextFieldView } from '../../ui/controls'
@@ -181,24 +182,27 @@ export class SourceBarView {
 			</div>
 			<div class="row equalizer-line" [title]="guide().label + '. ' + guide().does + ' Lembra: ' + guide().reminds + ' Bom para: ' + guide().goodFor">
 				<div class="grow"><lx-select [control]="type" label="Tipo de filtro" /></div>
-				<div class="equalizer-short"><lx-select [control]="slope" label="Slope" /></div>
+				<div class="equalizer-short" [attr.data-off]="slopeUsed() ? null : ''" [inert]="!slopeUsed()"><lx-select [control]="slope" label="Slope" /></div>
 			</div>
-			<div class="row equalizer-line" data-typed>
+			<div class="row equalizer-line" data-typed [attr.data-off]="uses('frequency') ? null : ''" [inert]="!uses('frequency')">
 				<span class="small equalizer-label">Freq.</span>
 				<div class="grow"><lx-slider [control]="frequency" label="Frequência" /></div>
 				<lx-number-field label="Frequência em Hz" [value]="band().frequency" (committed)="change({ frequency: $event })" />
 			</div>
-			@if (hasGain()) {
-				<div class="row equalizer-line" data-typed>
-					<span class="small equalizer-label">Ganho</span>
-					<div class="grow"><lx-slider [control]="gain" label="Ganho" /></div>
-					<lx-number-field label="Ganho em dB" [value]="band().gain" (committed)="change({ gain: $event })" />
-				</div>
-			}
-			<div class="row equalizer-line" data-typed>
+			<div class="row equalizer-line" data-typed [attr.data-off]="uses('gain') ? null : ''" [inert]="!uses('gain')">
+				<span class="small equalizer-label">Ganho</span>
+				<div class="grow"><lx-slider [control]="gain" label="Ganho" /></div>
+				<lx-number-field label="Ganho em dB" [value]="band().gain" (committed)="change({ gain: $event })" />
+			</div>
+			<div class="row equalizer-line" data-typed [attr.data-off]="uses('quality') ? null : ''" [inert]="!uses('quality')">
 				<span class="small equalizer-label">Q</span>
 				<div class="grow"><lx-slider [control]="quality" label="Q" /></div>
 				<lx-number-field label="Valor do Q" [value]="band().quality" (committed)="change({ quality: $event })" />
+			</div>
+			<div class="row equalizer-line" data-typed [attr.data-off]="uses('width') ? null : ''" [inert]="!uses('width')">
+				<span class="small equalizer-label">Width</span>
+				<div class="grow"><lx-slider [control]="width" label="Width em oitavas" /></div>
+				<lx-number-field label="Width em oitavas" [value]="band().width" (committed)="change({ width: $event })" />
 			</div>
 			<div class="row">
 				<button type="button" class="btn" data-size="small" [attr.aria-pressed]="band().solo" [attr.data-kind]="band().solo ? 'primary' : null" (click)="change({ solo: !band().solo })">Solo</button>
@@ -219,15 +223,20 @@ export class BandPanelView {
 	readonly bands = fromReactive(equalizerBands)
 	readonly selected = fromReactive(equalizerSelected)
 	readonly chooser = new Select<unknown, string>({ items: reactiveComputed(() => equalizerBands().map((band, index) => ({ value: String(index), label: `Banda ${index + 1} · ${formatFrequency(band.frequency)}` }))), value: selectedKey })
-	readonly type = new Select<unknown, string>({ items: Object.entries(TYPE_GUIDE).map(([value, { label }]) => ({ value, label })), value: selectedType })
+	readonly type = new Select<unknown, string>({ items: BAND_KIND_KEYS.map((value) => ({ value, label: BAND_KINDS[value].label })), value: selectedType })
 	readonly slope = new Select<unknown, string>({ items: [1, 2, 3, 4].map((value) => ({ value: String(value), label: `Slope x${value}` })), value: selectedSlope })
 	readonly frequency = new Slider({ min: 0, max: 1, step: 0.005, value: selectedPitch, format: (ratio) => formatFrequency(frequencyOfPitch(ratio)) })
 	readonly gain = new Slider({ min: LIMITS.gain.minimum, max: LIMITS.gain.maximum, step: 0.5, value: selectedGain, format: (value) => `${value} dB` })
-	readonly quality = new Slider({ min: LIMITS.quality.minimum, max: LIMITS.quality.maximum, step: 0.1, value: selectedQuality, format: (value) => value.toFixed(2) })
+	readonly width = new Slider({ min: LIMITS.width.minimum, max: LIMITS.width.maximum, step: 0.1, value: selectedWidth, format: (value) => `${value} oit.` })
+	readonly quality = new Slider({ min: LIMITS.sliderQuality.minimum, max: LIMITS.sliderQuality.maximum, step: 0.1, value: selectedQuality, format: (value) => value.toFixed(2) })
 	readonly band = computed(() => this.bands()[this.selected()])
 	readonly region = computed(() => regionOf(this.band().frequency))
 	readonly guide = computed(() => TYPE_GUIDE[this.band().type])
-	readonly hasGain = computed(() => BIQUAD_GAIN_TYPES.includes(this.band().type))
+	readonly slopeUsed = computed(() => hasSlope(this.band().type))
+
+	uses(control: 'frequency' | 'gain' | 'quality' | 'width'): boolean {
+		return usesControl(this.band().type, control)
+	}
 
 	step(direction: number): void {
 		selectBand(this.selected() + direction)
@@ -270,6 +279,8 @@ const FILE_NAMES = { output: 'headset', input: 'microfone' } as const
 				}
 				<button type="button" class="btn" data-size="small" (click)="load()"><lx-icon name="Upload" [size]="14" /> Carregar</button>
 				<button type="button" class="btn" data-size="small" title="Baixar preset para o Easy Effects" (click)="savePreset()"><lx-icon name="Download" [size]="14" /> .json</button>
+				<button type="button" class="btn" data-size="small" title="Reescreve as bandas só com filtros biquad (Bell, shelves, pass, notch); Ladder-pass vira dois shelves e a curva continua a mesma" (click)="convertToBiquad()"><lx-icon name="Shuffle" [size]="14" /> Converter</button>
+				<button type="button" class="btn" data-size="small" title="Baixar o preset no modo APO (DR) do Easy Effects, só com filtros biquad" (click)="savePresetBiquad()"><lx-icon name="Download" [size]="14" /> Biquad</button>
 				<button type="button" class="btn" data-size="small" title="Baixar no formato do Equalizer APO" (click)="saveApo()"><lx-icon name="Download" [size]="14" /> APO</button>
 				<button type="button" class="btn" data-size="small" title="Copiar o preset" (click)="copy()"><lx-icon name="Copy" [size]="14" /> Copiar</button>
 			</div>
@@ -317,7 +328,7 @@ export class BandBarView {
 	}
 
 	summaryOf(band: TBand): string {
-		return BIQUAD_GAIN_TYPES.includes(band.type) ? `${band.gain > 0 ? '+' : ''}${band.gain} dB` : TYPE_GUIDE[band.type].label
+		return hasGain(band.type) ? `${band.gain > 0 ? '+' : ''}${band.gain} dB` : TYPE_GUIDE[band.type].label
 	}
 
 	async load(): Promise<void> {
@@ -326,7 +337,7 @@ export class BandBarView {
 		try {
 			const loaded = readEasyEffects(await file.text())
 			applySetting(loaded)
-			const warning = loaded.approximated === 0 ? '' : ` ${loaded.approximated} banda(s) usam um tipo ou modo que não existe aqui e foram aproximadas.`
+			const warning = loaded.otherMode === 0 ? '' : ` Há ${loaded.otherMode} banda(s) em outro modo; aqui elas são tratadas como RLC (BT).`
 			this.report()(`Preset ${file.name} carregado.${warning}`)
 		} catch {
 			this.report()('Não consegui ler esse arquivo. Use um preset .json do Easy Effects que tenha equalizador.')
@@ -340,10 +351,27 @@ export class BandBarView {
 		this.report()(`${name} baixado. Importe nos presets de ${profile === 'input' ? 'entrada' : 'saída'} do Easy Effects.`)
 	}
 
+	savePresetBiquad(): void {
+		const profile = equalizerProfile()
+		const name = `${FILE_NAMES[profile]}-biquad.json`
+		FileUtils.download(name, writeEasyEffects(currentSetting(), profile, 'biquad'), 'application/json')
+		this.report()(`${name} baixado no modo APO (DR) do Easy Effects, só com filtros biquad. Importe nos presets de ${profile === 'input' ? 'entrada' : 'saída'}.`)
+	}
+
+	convertToBiquad(): void {
+		const { bands: converted, approximated } = AnalogBandUtils.toBiquad(this.bands())
+		applySetting({ bands: converted, preamp: currentSetting().preamp })
+		const warning = approximated === 0 ? ' A curva continua a mesma.' : ` ${approximated} banda(s) não têm equivalente exato em biquad (Bandpass, ou bordas além de 22 kHz) e ficaram aproximadas.`
+		this.report()(`Convertido para filtros biquad: ${converted.length} banda(s).${warning}`)
+	}
+
 	saveApo(): void {
 		const name = `${FILE_NAMES[equalizerProfile()]}-apo.txt`
-		FileUtils.download(name, writeEqualizerApo(currentSetting()))
-		this.report()(`${name} baixado. No Easy Effects, abra o Equalizador e use “Import APO”.`)
+		const { text, filters, skipped } = writeEqualizerApo(currentSetting())
+		FileUtils.download(name, text)
+		const skippedWarning = skipped === 0 ? '' : ` Ficaram de fora ${skipped} banda(s) de um tipo que não é convertido para APO; para elas use o .json.`
+		const limitWarning = filters > LIMITS.bands ? ' Passou de 32 filtros, o limite do equalizador.' : ''
+		this.report()(`${name} baixado. No Easy Effects, abra o Equalizador e use “Import APO”.${skippedWarning}${limitWarning}`)
 	}
 
 	copy(): void {

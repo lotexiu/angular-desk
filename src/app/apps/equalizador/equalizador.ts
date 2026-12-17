@@ -2,7 +2,7 @@ import { ChangeDetectionStrategy, Component, effect, ElementRef, signal, viewChi
 import { fromReactive } from '@lotexiu/angular'
 import { signal as reactiveSignal, Tabs } from '@lotexiu/typescript'
 import { EqualizerEngine } from '../../../atlas/apps/equalizador/engine'
-import { filtersFor } from '../../../atlas/apps/equalizador/filters'
+import { activeBands } from '../../../atlas/apps/equalizador/filters'
 import { SPECTRUM_RATES } from '../../../atlas/apps/equalizador/limits'
 import type { TRecipe } from '../../../atlas/apps/equalizador/presets'
 import { applyBands, equalizerBands, equalizerComparison, equalizerEnabled, equalizerPreamp, hearingComparison } from '../../../atlas/apps/equalizador/state'
@@ -99,7 +99,7 @@ export class EqualizerLabView {
 			const comparison = this.comparison()
 			const heard = this.hearing() && comparison !== undefined ? comparison : { bands: this.bands(), preamp: this.preamp() }
 			const enabled = this.enabled()
-			this.engine.apply({ filters: enabled ? filtersFor(heard.bands) : [], preamp: enabled ? heard.preamp : 0, volume: this.volume() })
+			this.engine.apply({ bands: enabled ? activeBands(heard.bands) : [], preamp: enabled ? heard.preamp : 0, volume: this.volume() })
 		})
 		effect(() => {
 			this.sources.applyMonitor(this.monitor())

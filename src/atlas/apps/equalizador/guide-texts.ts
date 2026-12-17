@@ -1,15 +1,24 @@
-import type { TBiquadType } from '@lotexiu/typescript'
+import { BAND_KINDS } from './kinds'
+import type { TBandKind } from './kinds'
 
-export const TYPE_GUIDE: Readonly<Record<TBiquadType, { readonly label: string; readonly does: string; readonly reminds: string; readonly goodFor: string }>> = {
-	peaking: { label: 'Sino', does: 'Aumenta ou reduz uma região em volta da frequência, em forma de morro ou vale.', reminds: 'Um botão de volume só para um pedaço do som.', goodFor: 'Tirar o “abafado” perto de 300 Hz ou dar clareza em 3 kHz.' },
-	lowshelf: { label: 'Prateleira grave', does: 'Sobe ou desce tudo abaixo da frequência.', reminds: 'O botão “Bass”: mais ou menos ronco.', goodFor: 'Dar corpo a um headset magro.' },
-	highshelf: { label: 'Prateleira aguda', does: 'Sobe ou desce tudo acima da frequência, como um degrau.', reminds: 'O botão de agudos de um aparelho de som.', goodFor: 'Dar ou tirar brilho.' },
-	lowpass: { label: 'Passa-baixa', does: 'Corta o que está acima da frequência.', reminds: 'Música tocando atrás da parede ou debaixo d’água.', goodFor: 'Suavizar chiado muito agudo.' },
-	highpass: { label: 'Passa-alta', does: 'Corta o que está abaixo da frequência e deixa o resto passar.', reminds: 'Som de celular, sem graves.', goodFor: 'Limpar o subgrave entre 40 e 100 Hz.' },
-	notch: { label: 'Rejeita-faixa', does: 'Abre um buraco fundo numa frequência específica.', reminds: 'Apagar um apito sem mexer no resto.', goodFor: 'Remover um zumbido fixo.' },
-	bandpass: { label: 'Passa-faixa', does: 'Deixa passar uma faixa e corta os dois lados.', reminds: 'Rádio antigo, telefone, interfone.', goodFor: 'Efeito de rádio.' },
-	allpass: { label: 'Passa-tudo', does: 'Muda só o tempo relativo entre frequências (a fase), sem mudar o volume.', reminds: 'Os mesmos músicos, uns chegando um tiquinho depois.', goodFor: 'Quase nunca é útil em headset.' },
+type TTypeGuide = { readonly label: string; readonly does: string; readonly reminds: string; readonly goodFor: string }
+
+const GUIDE_TEXTS: Readonly<Record<TBandKind, Omit<TTypeGuide, 'label'>>> = {
+	off: { does: 'Não faz nada.', reminds: 'Interruptor desligado.', goodFor: 'Guardar uma banda para depois.' },
+	bell: { does: 'Aumenta ou reduz uma região em volta da frequência, em forma de morro ou vale.', reminds: 'Um botão de volume só para um pedaço do som.', goodFor: 'Tirar o “abafado” perto de 300 Hz ou dar clareza em 3 kHz.' },
+	highpass: { does: 'Corta o que está abaixo da frequência e deixa o resto passar.', reminds: 'Som de celular sem graves; o escapamento perde o ronco.', goodFor: 'Limpar o subgrave em 40 a 100 Hz.' },
+	highshelf: { does: 'Sobe ou desce tudo acima da frequência, como um degrau.', reminds: 'O botão de agudos de um aparelho de som.', goodFor: 'Dar ou tirar brilho.' },
+	lowpass: { does: 'Corta o que está acima da frequência.', reminds: 'Música tocando atrás da parede ou debaixo d’água.', goodFor: 'Suavizar chiado muito agudo.' },
+	lowshelf: { does: 'Sobe ou desce tudo abaixo da frequência.', reminds: 'O botão “Bass”: mais ou menos ronco de escapamento.', goodFor: 'Dar corpo a um headset magro.' },
+	notch: { does: 'Abre um buraco fundo numa frequência específica.', reminds: 'Apagar um apito sem mexer no resto.', goodFor: 'Remover um zumbido fixo.' },
+	resonance: { does: 'Pico ou buraco parecido com o Bell, com formato mais pontudo.', reminds: 'Soprar numa garrafa: uma nota fica cantando.', goodFor: 'Efeitos; para headset, prefira o Bell.' },
+	allpass: { does: 'Muda só o tempo relativo entre frequências (fase), sem mudar o volume.', reminds: 'Os mesmos músicos, uns chegando um tiquinho depois.', goodFor: 'Quase nunca é útil em headset.' },
+	bandpass: { does: 'Deixa passar uma faixa e corta os dois lados.', reminds: 'Rádio antigo, telefone, interfone.', goodFor: 'Efeito de rádio.' },
+	ladderpass: { does: 'Cria um patamar: a faixa entre duas frequências sobe ou desce.', reminds: 'Um Bell largo de topo achatado.', goodFor: 'Mexer numa região ampla de uma vez.' },
+	ladderrejection: { does: 'O que está fora da faixa sobe ou desce em relação ao meio.', reminds: 'Dois shelves, um nos graves e outro nos agudos.', goodFor: 'Realçar graves e agudos juntos.' },
 }
+
+export const TYPE_GUIDE = Object.fromEntries(Object.entries(GUIDE_TEXTS).map(([kind, texts]) => [kind, { label: BAND_KINDS[kind as TBandKind].label, ...texts }])) as Readonly<Record<TBandKind, TTypeGuide>>
 
 export const REGIONS = [
 	{ limit: 60, range: '20 a 60 Hz', name: 'Subgrave', description: 'Tremor de subwoofer, mais sentido que ouvido. Headset simples quase não reproduz.' },
@@ -24,7 +33,8 @@ export const REGIONS = [
 export const regionOf = (frequency: number) => REGIONS.find((region) => frequency < region.limit) ?? REGIONS[REGIONS.length - 1]
 
 export const CONTROL_GUIDE = [
-	['Q', 'Alto mexe numa fatia fina; baixo, numa fatia larga. Em passa-alta e passa-baixa, Q alto cria um calombo perto do corte.'],
+	['Q', 'Alto mexe numa fatia fina; baixo, numa fatia larga. Em High-pass e Low-pass, Q alto cria um calombo perto do corte.'],
+	['Width', 'Largura em oitavas, usada em Bandpass e nos Ladder.'],
 	['Slope', 'Inclinação. x2, x3 e x4 repetem o filtro e deixam a transição mais abrupta.'],
 	['Solo', 'Usa só as bandas em Solo, para entender o que cada uma faz.'],
 	['Mute', 'Desliga a banda sem perder o ajuste.'],

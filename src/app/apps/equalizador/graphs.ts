@@ -1,13 +1,15 @@
 import { ChangeDetectionStrategy, Component, computed, effect, ElementRef, input, output, signal, viewChild } from '@angular/core'
 import { fromReactive } from '@lotexiu/angular'
-import { BIQUAD_GAIN_TYPES, LinearScale, LogScale, PathBuilder } from '@lotexiu/typescript'
-import type { TBiquadType } from '@lotexiu/typescript'
+import { LinearScale, LogScale, PathBuilder } from '@lotexiu/typescript'
 import type { EqualizerEngine } from '../../../atlas/apps/equalizador/engine'
 import { activeBands, frequencyRange, responseOf } from '../../../atlas/apps/equalizador/filters'
 import { levelAt } from '../../../atlas/apps/equalizador/formats'
 import { CONTROL_GUIDE, REGIONS, TYPE_GUIDE } from '../../../atlas/apps/equalizador/guide-texts'
+import { bandColor, heatColors } from '../../../atlas/apps/equalizador/heat'
+import { BAND_KIND_KEYS, hasGain, usesControl } from '../../../atlas/apps/equalizador/kinds'
+import type { TBandKind } from '../../../atlas/apps/equalizador/kinds'
 import { LIMITS } from '../../../atlas/apps/equalizador/limits'
-import { RECIPES } from '../../../atlas/apps/equalizador/presets'
+import { FILTER_EXAMPLES, RECIPES } from '../../../atlas/apps/equalizador/presets'
 import type { TRecipe } from '../../../atlas/apps/equalizador/presets'
 import { addBand, equalizerBands, equalizerChosenBand, equalizerComparison, equalizerEnabled, equalizerPreamp, equalizerSelected, formatFrequency, measurementCurve, originalShown, removeBand, selectedLineShown, targetCurve, updateBand } from '../../../atlas/apps/equalizador/state'
 import type { TBand } from '../../../atlas/apps/equalizador/types'
@@ -98,8 +100,11 @@ const GAIN_TICKS = [-24, -18, -12, -6, 0, 6, 12, 18, 24]
 const COMPACT_GAIN_TICKS = [-24, -12, 0, 12, 24]
 const LINE_REACH = 14
 const FREQUENCIES = frequencyRange(SAMPLES)
+const QUALITY_WHEEL_STEP = 1.12
+const QUALITY_OFFSET = 0.05
+const MINIMUM_WHEEL_CEILING = 20
 
-const heightOf = (band: TBand) => (BIQUAD_GAIN_TYPES.includes(band.type) ? band.gain : 0)
+const heightOf = (band: TBand) => (hasGain(band.type) ? band.gain : 0)
 
 @Component({
 	selector: 'lx-response-graph',
@@ -147,14 +152,21 @@ const heightOf = (band: TBand) => (BIQUAD_GAIN_TYPES.includes(band.type) ? band.
 				@if (showSelected()) {
 					<path [attr.d]="singlePath()" fill="none" stroke="var(--muted)" stroke-width="1.5" stroke-dasharray="6 4" />
 				}
-				<path [attr.d]="totalPath()" fill="none" stroke="var(--accent)" stroke-width="3" stroke-linejoin="round" [attr.opacity]="enabled() ? 1 : 0.35" />
+				<defs>
+					<linearGradient [attr.id]="heatIdentifier" gradientUnits="userSpaceOnUse" [attr.x1]="margin.left" [attr.x2]="size().width - margin.right" y1="0" y2="0">
+						@for (color of heat(); track $index) {
+							<stop [attr.offset]="$index / (heat().length - 1)" [attr.stop-color]="color" />
+						}
+					</linearGradient>
+				</defs>
+				<path [attr.d]="totalPath()" fill="none" [attr.stroke]="'url(#' + heatIdentifier + ')'" stroke-width="3" stroke-linejoin="round" [attr.opacity]="enabled() ? 1 : 0.35" />
 				@for (band of bands(); track $index; let index = $index) {
 					<circle
 						[attr.cx]="frequencyAxis().map(band.frequency)"
 						[attr.cy]="gainAxis().map(heightOf(band) + preamp() + levelOf(band.frequency))"
 						[attr.r]="index === selected() ? 9 : 7"
-						[attr.fill]="index === selected() ? 'var(--accent)' : 'var(--raised)'"
-						stroke="var(--accent)"
+						[attr.fill]="index === selected() ? colorOf(band) : 'var(--raised)'"
+						[attr.stroke]="isActive(band) ? colorOf(band) : 'var(--muted)'"
 						stroke-width="2"
 						tabindex="0"
 						role="button"
@@ -182,6 +194,7 @@ export class ResponseGraphView {
 	readonly Math = Math
 	readonly margin = MARGIN
 	readonly heightOf = heightOf
+	readonly heatIdentifier = `equalizer-heat-${Math.random().toString(36).slice(2)}`
 	readonly format = formatFrequency
 	readonly size = signal({ width: 720, height: 230 })
 	readonly graph = viewChild.required<ElementRef<SVGSVGElement>>('graph')
@@ -198,6 +211,8 @@ export class ResponseGraphView {
 	readonly frequencyAxis = computed(() => new LogScale([LIMITS.frequency.minimum, LIMITS.frequency.maximum], [MARGIN.left, this.size().width - MARGIN.right]))
 	readonly gainAxis = computed(() => new LinearScale([LIMITS.gain.minimum, LIMITS.gain.maximum], [this.size().height - MARGIN.bottom, MARGIN.top], { clamp: true }))
 	readonly gainTicks = computed(() => (this.size().height < COMPACT_HEIGHT ? COMPACT_GAIN_TICKS : GAIN_TICKS))
+	readonly activeList = computed(() => activeBands(this.bands()))
+	readonly heat = computed(() => heatColors(this.bands(), FREQUENCIES))
 	readonly frequencyTicks = computed(() => this.frequencyAxis().ticks())
 	readonly measured = computed(() => FREQUENCIES.map((frequency) => levelAt(this.measurement(), frequency)))
 	readonly original = computed(() => this.measured().map((level) => level + this.preamp()))
@@ -220,7 +235,10 @@ export class ResponseGraphView {
 			const narrow = (event: WheelEvent) => {
 				event.preventDefault()
 				const index = equalizerSelected()
-				updateBand(index, { quality: equalizerBands()[index].quality * (event.deltaY < 0 ? 1.15 : 1 / 1.15) })
+				const band = equalizerBands()[index]
+				if (!usesControl(band.type, 'quality')) return
+				const stepped = (band.quality + QUALITY_OFFSET) * (event.deltaY < 0 ? QUALITY_WHEEL_STEP : 1 / QUALITY_WHEEL_STEP) - QUALITY_OFFSET
+				updateBand(index, { quality: Math.min(Math.max(stepped, 0), Math.max(MINIMUM_WHEEL_CEILING, band.quality)) })
 			}
 			surface.addEventListener('wheel', narrow, { passive: false })
 			onCleanup(() => surface.removeEventListener('wheel', narrow))
@@ -234,6 +252,14 @@ export class ResponseGraphView {
 			values.map((value, index) => ({ x: frequencyAxis.map(FREQUENCIES[index]), y: gainAxis.map(value) })),
 			false,
 		)
+	}
+
+	colorOf(band: TBand): string {
+		return bandColor(this.bands(), band)
+	}
+
+	isActive(band: TBand): boolean {
+		return this.activeList().includes(band)
 	}
 
 	levelOf(frequency: number): number {
@@ -276,7 +302,7 @@ export class ResponseGraphView {
 		if (this.#draggedIndex === null) return
 		const { frequency, gain } = this.pointOf(event)
 		const dragged = equalizerBands()[this.#draggedIndex]
-		updateBand(this.#draggedIndex, BIQUAD_GAIN_TYPES.includes(dragged.type) ? { frequency, gain: gain - this.preamp() - this.levelOf(frequency) } : { frequency })
+		updateBand(this.#draggedIndex, hasGain(dragged.type) ? { frequency, gain: gain - this.preamp() - this.levelOf(frequency) } : { frequency })
 	}
 
 	pull(event: PointerEvent): void {
@@ -338,14 +364,12 @@ const SHAPE_GAIN_AXIS = new LinearScale([-24, 12], [SHAPE.height, 0], { clamp: t
 	`,
 })
 export class FilterShapeView {
-	readonly type = input.required<TBiquadType>()
+	readonly type = input.required<TBandKind>()
 	readonly shape = SHAPE
 	readonly zero = SHAPE_GAIN_AXIS.map(0)
 	readonly label = computed(() => TYPE_GUIDE[this.type()].label)
 	readonly path = computed(() => {
-		const type = this.type()
-		const narrow = type === 'peaking' || type === 'notch'
-		const response = responseOf([{ type, frequency: 1000, gain: BIQUAD_GAIN_TYPES.includes(type) ? 9 : 0, quality: narrow ? 1.5 : 0.7, slope: 1, solo: false, mute: false }], SHAPE_FREQUENCIES)
+		const response = responseOf([FILTER_EXAMPLES[this.type()]], SHAPE_FREQUENCIES)
 		return PathBuilder.polygon(
 			response.map((value, index) => ({ x: SHAPE_FREQUENCY_AXIS.map(SHAPE_FREQUENCIES[index]), y: SHAPE_GAIN_AXIS.map(value) })),
 			false,
@@ -361,7 +385,7 @@ export class FilterShapeView {
 	template: `
 		<div style="display: grid; gap: var(--gap)">
 			<p class="muted small">Um equalizador é uma fila de filtros. Cada banda é um filtro: a frequência diz onde ele atua, o tipo diz o formato, o ganho diz quanto aumenta ou reduz e o Q diz quão estreito ele é.</p>
-			<p class="muted small">A curva é calculada pelo BiquadUtils com as fórmulas do Web Audio, então o desenho é o que se ouve. Puxe a linha para criar uma banda, role para mudar o Q e use Delete para remover.</p>
+			<p class="muted small">A curva é calculada com os mesmos filtros analógicos (RLC BT) que processam o som, então o desenho é o que se ouve. Puxe a linha para criar uma banda, role para mudar o Q e use Delete para remover.</p>
 			<h3>Tipos de filtro</h3>
 			<div class="grid equalizer-cards">
 				@for (type of types; track type) {
@@ -403,7 +427,7 @@ export class FilterShapeView {
 export class EqualizerGuideView {
 	readonly apply = output<TRecipe>()
 	readonly guide = TYPE_GUIDE
-	readonly types = Object.keys(TYPE_GUIDE) as TBiquadType[]
+	readonly types = BAND_KIND_KEYS
 	readonly recipes = RECIPES
 	readonly regions = REGIONS
 	readonly controls = CONTROL_GUIDE

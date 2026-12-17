@@ -1,7 +1,10 @@
 export const LIMITS = {
 	frequency: { minimum: 20, maximum: 20000 },
+	storedFrequency: { minimum: 10, maximum: 22000 },
 	gain: { minimum: -24, maximum: 24 },
-	quality: { minimum: 0.1, maximum: 20 },
+	quality: { minimum: 0, maximum: 100 },
+	sliderQuality: { minimum: 0, maximum: 20 },
+	width: { minimum: 0.1, maximum: 12 },
 	preamp: { minimum: -24, maximum: 12 },
 	slope: { minimum: 1, maximum: 4 },
 	bands: 32,
