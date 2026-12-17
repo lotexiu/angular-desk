@@ -21,19 +21,19 @@ export const HELP_TOPICS: readonly THelpTopic[] = [
 		sections: [
 			{ paragraphs: ['O Atlas é um desktop feito inteiramente com as bibliotecas @lotexiu: cada janela, controle, gráfico e animação que você vê usa um pedaço delas. Serve como vitrine e como teste de estresse: se algo faltava, virou módulo novo.'] },
 			{ heading: 'Como explorar', paragraphs: ['Abra a Vitrine para ver todos os exemplos em cartões. Cada janela tem um botão “?” na barra de título que abre a ajuda do assunto dela. Troque o visual a qualquer momento em Temas: a estrutura é a mesma, só o estilo muda.'] },
-			{ heading: 'O que cada camada faz', paragraphs: ['@lotexiu/typescript: lógica sem DOM (signals, controles headless, janelas, tema, escalas). @lotexiu/dom: ponteiro, foco, rolagem e variáveis CSS. @lotexiu/angular: hooks finos que ligam tudo ao React. Aqui só existe a aparência.'] },
+			{ heading: 'O que cada camada faz', paragraphs: ['@lotexiu/typescript: lógica sem DOM (signals, controles headless, janelas, tema, escalas). @lotexiu/dom: ponteiro, foco, rolagem e variáveis CSS. @lotexiu/angular: fromReactive, track e a diretiva lxPart, que ligam tudo ao Angular. Aqui só existe a aparência.'] },
 		],
 	},
 	{
 		id: 'sinais',
 		title: 'Signals e reatividade',
 		group: 'Núcleo',
-		summary: 'signal, computed e como o React acompanha.',
+		summary: 'signal, computed e como o Angular acompanha.',
 		related: ['headless', 'monitor'],
 		sections: [
-			{ paragraphs: ['Um signal guarda um valor e avisa quem o leu quando muda. Um computed deriva valores de outros signals e só recalcula quando preciso. Nada disso conhece React.'] },
-			{ heading: 'Exemplo', paragraphs: ['Em componentes, leia com useReactive(signal): ele inscreve o componente e devolve o valor atual.'], code: `const count = signal(1)\nconst double = computed(() => count() * 2)\ndouble()        // 2\ncount.set(5)\ndouble()        // 10\n\n// no React\nconst value = useReactive(double)` },
-			{ heading: 'Cuidado com o React Compiler', paragraphs: ['O compilador guarda em cache o que não depende de props ou estado. Ler um signal direto no corpo do componente congela o valor; por isso os hooks da lib usam a diretiva “use no memo”, e no app sempre se lê com useReactive ou useTracked.'] },
+			{ paragraphs: ['Um signal guarda um valor e avisa quem o leu quando muda. Um computed deriva valores de outros signals e só recalcula quando preciso. Nada disso conhece Angular.'] },
+			{ heading: 'Exemplo', paragraphs: ['Em componentes, leia com fromReactive(signal): ele devolve um signal do Angular que acompanha o da lib.'], code: `const count = signal(1)\nconst double = computed(() => count() * 2)\ndouble()        // 2\ncount.set(5)\ndouble()        // 10\n\n// no Angular\nconst value = fromReactive(double)` },
+			{ heading: 'Cuidado com o ciclo de vida', paragraphs: ['fromReactive e track se inscrevem na criação e cancelam a inscrição quando o componente é destruído; por isso são chamados em contexto de injeção (campo da classe ou construtor) e nunca dentro de um método qualquer.'] },
 		],
 	},
 	{
@@ -45,7 +45,7 @@ export const HELP_TOPICS: readonly THelpTopic[] = [
 		demo: 'janelas',
 		sections: [
 			{ paragraphs: ['WindowFrame guarda a geometria de uma janela: onde está, o tamanho mínimo, o estado (normal, maximizada, minimizada) e o gesto em andamento. Ele recebe posições do ponteiro e decide o resultado, sempre dentro dos limites.'] },
-			{ heading: 'Do ponteiro à tela', paragraphs: ['GestureUtils.windowFrame (@lotexiu/dom) liga a barra de título e as oito alças aos métodos do frame, capturando o ponteiro e limitando a uma atualização por quadro. No React, useWindowFrame faz isso e devolve as props de cada parte.'], code: `const frame = new WindowFrame({ value: { x: 80, y: 60, width: 420, height: 300 }, bounds })\nconst parts = useWindowFrame(frame, rootRef)\n<header {...parts.titlebar}>…</header>` },
+			{ heading: 'Do ponteiro à tela', paragraphs: ['GestureUtils.windowFrame (@lotexiu/dom) liga a barra de título e as oito alças aos métodos do frame, capturando o ponteiro e limitando a uma atualização por quadro. No Angular, a diretiva lxPart aplica os atributos de cada parte e o componente chama GestureUtils.windowFrame depois de renderizar.'], code: `const frame = new WindowFrame({ value: { x: 80, y: 60, width: 420, height: 300 }, bounds })\nconst parar = GestureUtils.windowFrame(raiz, frame)\n<header [lxPart]="frame" partName="titlebar">…</header>` },
 			{ heading: 'Várias janelas', paragraphs: ['WindowManager mantém a lista em ordem de empilhamento, o foco, onde abre a próxima (em cascata) e o comportamento da barra de tarefas: clicar na janela ativa a minimiza, clicar em outra a traz para frente.'] },
 		],
 	},
@@ -70,7 +70,7 @@ export const HELP_TOPICS: readonly THelpTopic[] = [
 		related: ['sinais', 'formularios'],
 		sections: [
 			{ paragraphs: ['Um controle headless (Switch, Slider, Select, Tabs, Menu, Dialog…) entrega estado, regras de teclado e os atributos ARIA de cada parte, sem decidir como parece. Você só espalha as partes no elemento que quiser.'] },
-			{ paragraphs: ['As intenções do usuário (toggle, choose, keydown) respeitam disabled e readOnly; set() é uma escrita programática e sempre passa.'], code: `const volume = new Slider({ min: 0, max: 100, value: 30 })\n<div {...usePart(() => volume.parts.thumb())} onKeyDown={volume.keydown} />` },
+			{ paragraphs: ['As intenções do usuário (toggle, choose, keydown) respeitam disabled e readOnly; set() é uma escrita programática e sempre passa.'], code: `const volume = new Slider({ min: 0, max: 100, value: 30 })\n<div [lxPart]="volume" partName="thumb" (keydown)="volume.keydown($event)"></div>` },
 		],
 	},
 	{
@@ -82,7 +82,7 @@ export const HELP_TOPICS: readonly THelpTopic[] = [
 		demo: 'lista-virtual',
 		sections: [
 			{ paragraphs: ['Um milhão de linhas não cabem no DOM, mas só umas vinte aparecem. O Virtualizer recebe a quantidade, o tamanho de cada item e a posição de rolagem, e diz quais índices renderizar e onde posicioná-los.'] },
-			{ paragraphs: ['ScrollUtils.virtualize mantém o Virtualizer em dia com o contêiner de rolagem (posição e tamanho visível). Itens de alturas diferentes funcionam passando uma função de tamanho.'], code: `const rows = new Virtualizer({ count: 1_000_000, itemSize: 32 })\nconst { items, totalSize } = useVirtualizer(rows, containerRef)` },
+			{ paragraphs: ['ScrollUtils.virtualize mantém o Virtualizer em dia com o contêiner de rolagem (posição e tamanho visível). Itens de alturas diferentes funcionam passando uma função de tamanho.'], code: `const rows = new Virtualizer({ count: 1_000_000, itemSize: 32 })\nconst parar = ScrollUtils.virtualize(rows, elementoDeRolagem)` },
 		],
 	},
 	{
@@ -129,7 +129,7 @@ export const HELP_TOPICS: readonly THelpTopic[] = [
 		demo: 'visualizador',
 		sections: [
 			{ paragraphs: ['PanZoom guarda onde o conteúdo está e quanto foi ampliado. A roda do mouse amplia mantendo fixo o ponto sob o cursor; arrastar move; as teclas + − 0 1 e as setas fazem o mesmo.'] },
-			{ heading: 'Divisão de responsabilidades', paragraphs: ['A conta mora em @lotexiu/typescript, a escuta de roda e ponteiro em GestureUtils.panZoom (@lotexiu/dom) e o hook usePanZoom entrega as props ao React. O minimapa só lê a mesma posição e escala.'], code: `const view = new PanZoom({ minimumScale: 0.2, maximumScale: 8 })\nconst props = usePanZoom(view, viewportRef)\nview.fit(tamanhoDoConteudo, tamanhoDaJanela)` },
+			{ heading: 'Divisão de responsabilidades', paragraphs: ['A conta mora em @lotexiu/typescript, a escuta de roda e ponteiro em GestureUtils.panZoom (@lotexiu/dom) e o componente só chama essa função ao ser criado. O minimapa só lê a mesma posição e escala.'], code: `const view = new PanZoom({ minimumScale: 0.2, maximumScale: 8 })\nconst parar = GestureUtils.panZoom(elementoDaVista, view)\nview.fit(tamanhoDoConteudo, tamanhoDaJanela)` },
 		],
 	},
 	{
