@@ -29,13 +29,13 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .canvas-fill { position: absolute; inset: 0; }
 
 .desk-surface { position: absolute; z-index: 0; touch-action: none; user-select: none; }
-.desk-icon { position: absolute; left: 0; top: 0; display: grid; grid-template-columns: minmax(0, 1fr); justify-items: center; align-content: start; gap: 4px; padding: 8px 1px; border: 1px solid transparent; border-radius: var(--radius); background: transparent; color: var(--text-on-background); cursor: pointer; touch-action: none; }
+.desk-icon { position: absolute; left: 0; top: 0; display: grid; grid-template-columns: minmax(0, 1fr); justify-items: center; align-content: start; gap: 4px; padding: 8px 1px; border: 1px solid transparent; border-radius: var(--radius); background: transparent; color: var(--text-on-background); text-shadow: 0 1px 2px color-mix(in srgb, var(--bg) 90%, transparent), 0 0 6px color-mix(in srgb, var(--bg) 75%, transparent); cursor: pointer; touch-action: none; }
 .desk-icon > svg { filter: drop-shadow(0 1px 2px color-mix(in srgb, var(--bg) 85%, transparent)) drop-shadow(0 0 6px color-mix(in srgb, var(--bg) 60%, transparent)); }
 .desk-icon-rename { width: 100%; min-width: 0; font: inherit; font-size: 12px; text-align: center; padding: 1px 2px; border: 1px solid var(--accent); border-radius: 4px; background: var(--surface); color: var(--text); }
 .desk-icon:hover, .desk-icon:focus-visible { background: var(--accent-soft); outline: none; }
 .desk-icon[data-selected] { background: var(--accent-soft); border-color: var(--accent); }
 .selection-box { position: absolute; pointer-events: none; border: 1px solid var(--accent); background: var(--accent-soft); }
-.desk-icon span { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; max-width: 100%; padding: 1px 3px; border-radius: 6px; background: color-mix(in srgb, var(--bg) 55%, transparent); font-size: 12px; text-align: center; line-height: 1.2; overflow-wrap: anywhere; hyphens: auto; }
+.desk-icon span { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; max-width: 100%; padding: 0 2px; font-size: 12px; text-align: center; line-height: 1.2; overflow-wrap: anywhere; hyphens: auto; }
 :is([data-style='blueprint'], [data-style='terminal'], [data-style='pixel'], [data-style='cutout']) .desk-icon span { font-size: 11px; letter-spacing: -0.03em; }
 
 .window {

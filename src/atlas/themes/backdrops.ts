@@ -7,8 +7,6 @@ export type TMarkupBackdrop = { readonly kind: 'markup'; readonly markup: string
 
 export type TBackdrop = TCanvasBackdrop | TMarkupBackdrop
 
-const COMPASS_CENTER = { x: 300, y: 300 }
-const COMPASS_RINGS = [250, 190, 120, 60]
 const CUTOUT_VIEW = { width: 1600, height: 900 }
 const PARALLAX_PIXELS = 14
 const CUTOUT_LAYERS = [
@@ -33,13 +31,6 @@ function hillPath(seed: string, base: number, height: number): string {
 	const random = new Random(seed)
 	const points = Array.from({ length: 9 }, (_unused, index) => ({ x: -100 + index * 225, y: base - random.uniform() * height }))
 	return `${PathBuilder.curve(points)}L${CUTOUT_VIEW.width + 100} ${CUTOUT_VIEW.height + 100}L-100 ${CUTOUT_VIEW.height + 100}Z`
-}
-
-function blueprintMarkup(): string {
-	const rings = COMPASS_RINGS.map((radius, index) => `<path d="${PathBuilder.arc(COMPASS_CENTER, radius, 0, 359.9)}" pathLength="1" style="animation-delay: ${index * 0.6}s" />`).join('')
-	const star = `<path d="${PathBuilder.star(COMPASS_CENTER, 8, 250, 120)}" pathLength="1" style="animation-delay: 2.4s" />`
-	const diamond = `<path d="${PathBuilder.polygon([{ x: 300, y: 50 }, { x: 550, y: 300 }, { x: 300, y: 550 }, { x: 50, y: 300 }])}" pathLength="1" style="animation-delay: 3s" />`
-	return `<div class="bg-blueprint"><svg class="bg-blueprint-drawing" viewBox="0 0 600 600" aria-hidden="true">${rings}${star}${diamond}</svg></div>`
 }
 
 function doodleMarkup(doodle: (typeof DOODLES)[number]): string {
@@ -74,7 +65,7 @@ export function backdropOf(identifier: string | undefined, mode: TThemeMode): TB
 		case 'retro': return markup('<div class="bg-retro"></div>')
 		case 'pixel': return markup('<div class="bg-pixel"></div>')
 		case 'clay': return markup('<div class="bg-clay"></div>')
-		case 'blueprint': return markup(blueprintMarkup())
+		case 'blueprint': return canvas('background:blueprint', false, 'bg-blueprint')
 		case 'sketch': return markup(sketchMarkup())
 		case 'cutout': return markup(cutoutMarkup(mode), true)
 		default: return undefined
