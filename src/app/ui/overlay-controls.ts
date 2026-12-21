@@ -48,7 +48,7 @@ export class DialogView {
 	imports: [LxPart, LxKeys, LxPortal],
 	changeDetection: ChangeDetectionStrategy.OnPush,
 	template: `
-		<button #trigger type="button" [class]="triggerClass()" [lxPart]="control()" partName="trigger" [attr.aria-label]="triggerName()" [attr.title]="triggerName()" (click)="control().toggle()">
+		<button #trigger type="button" [class]="triggerClass()" [lxPart]="control()" partName="trigger" [attr.aria-label]="triggerName()" [attr.title]="triggerName()" [lxKeys]="control()" (click)="control().toggle()">
 			<ng-content select="[triggerLabel]" />
 		</button>
 		@if (open()) {

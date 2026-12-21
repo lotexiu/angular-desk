@@ -194,7 +194,7 @@ p { margin: 0; }
 .option[data-highlighted] { background: var(--accent-soft); }
 .option[aria-selected='true'] { background: var(--accent); color: var(--on-accent); }
 
-.popup { position: fixed; z-index: 200000; min-width: 180px; padding: 4px; border: var(--border-width) solid var(--outline); border-radius: var(--radius); background: var(--surface); color: var(--text); box-shadow: var(--window-shadow-active, 0 10px 30px rgba(0,0,0,.3)); }
+.popup { position: fixed; z-index: 200000; min-width: 180px; max-height: calc(100vh - 24px); overflow-y: auto; padding: 4px; border: var(--border-width) solid var(--outline); border-radius: var(--radius); background: var(--surface); color: var(--text); box-shadow: var(--window-shadow-active, 0 10px 30px rgba(0,0,0,.3)); }
 
 .scrim { position: fixed; inset: 0; z-index: 150000; display: grid; place-items: center; background: rgba(0, 0, 0, 0.45); }
 
