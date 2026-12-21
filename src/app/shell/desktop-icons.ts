@@ -60,9 +60,8 @@ function touches(box: TSelectionBox, shortcut: TShortcut, cell: TIconCell): bool
 			[attr.title]="shortcut().label + ' — duplo clique ou Enter para abrir, F2 renomeia'"
 			(focus)="takeFocus($event)"
 			(pointerdown)="select($event)"
-			(pointerup)="settle()"
 			(dblclick)="open()"
-			(click)="$event.detail === 0 && !renaming() && open()"
+			(click)="openFromKeyboard($event)"
 			(contextmenu)="openMenu($event)"
 		>
 			<lx-icon [name]="iconName()" [size]="cell().glyph" />
@@ -97,8 +96,9 @@ export class DesktopIconView {
 		const appIdentifier = this.shortcut().appId
 		return (appIdentifier === undefined ? undefined : APP_BY_ID.get(appIdentifier)?.icon) ?? 'ExternalLink'
 	})
+	readonly shortcutIdentifier = computed(() => this.shortcut().id)
 	readonly drag = computed(() => {
-		const identifier = this.shortcut().id
+		const identifier = this.shortcutIdentifier()
 		const position = writable(
 			() => {
 				const current = placedShortcuts().find((candidate) => candidate.id === identifier)
@@ -117,7 +117,14 @@ export class DesktopIconView {
 
 	constructor() {
 		effect((onCleanup) => {
-			onCleanup(PointerUtils.drag(this.button().nativeElement, this.drag(), {}))
+			const element = this.button().nativeElement
+			const stopDragging = PointerUtils.drag(element, this.drag(), {})
+			const settleAfterGesture = () => this.settle()
+			element.addEventListener('pointerup', settleAfterGesture)
+			onCleanup(() => {
+				stopDragging()
+				element.removeEventListener('pointerup', settleAfterGesture)
+			})
 		})
 		effect(() => {
 			const element = this.field()?.nativeElement
@@ -149,10 +156,15 @@ export class DesktopIconView {
 		openShortcut(this.shortcut())
 	}
 
+	openFromKeyboard(event: MouseEvent): void {
+		if (event.detail === 0 && !this.renaming()) this.open()
+	}
+
 	renameKey(event: KeyboardEvent): void {
 		event.stopPropagation()
-		if (event.key === 'Enter') this.finishRename(true, true)
-		if (event.key === 'Escape') this.finishRename(false, true)
+		if (event.key !== 'Enter' && event.key !== 'Escape') return
+		event.preventDefault()
+		this.finishRename(event.key === 'Enter', true)
 	}
 
 	finishRename(keep: boolean, refocus = false): void {

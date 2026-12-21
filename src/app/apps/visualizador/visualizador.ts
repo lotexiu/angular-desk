@@ -1,8 +1,8 @@
 import { afterNextRender, ChangeDetectionStrategy, Component, computed, effect, ElementRef, input, signal, viewChild } from '@angular/core'
-import { fromReactive, LxPart, track } from '@lotexiu/angular'
+import { LxKeys, LxPart, fromReactive, track } from '@lotexiu/angular'
 import { PanZoom, Random, Slider } from '@lotexiu/typescript'
 import { MAP_HEIGHT, MAP_WIDTH, paintTerrain } from '../../../atlas/apps/visualizador/terrain'
-import { LxKeys, LxPanZoom } from '../../ui/bindings'
+import { LxPanZoom } from '../../ui/bindings'
 import { SliderView } from '../../ui/controls'
 import { IconView } from '../../ui/icon'
 

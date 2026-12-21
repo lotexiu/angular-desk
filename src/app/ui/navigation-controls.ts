@@ -1,8 +1,8 @@
 import { ChangeDetectionStrategy, Component, contentChild, effect, ElementRef, input, TemplateRef, viewChild } from '@angular/core'
 import { NgTemplateOutlet } from '@angular/common'
-import { LxPart, track } from '@lotexiu/angular'
+import { LxKeys, LxPart, track } from '@lotexiu/angular'
 import type { Menu, Pagination, Tabs } from '@lotexiu/typescript'
-import { bindLayer, bindOutsidePointer, LxKeys } from './bindings'
+import { bindLayer, bindOutsidePointer } from './bindings'
 import { IconView } from './icon'
 
 @Component({

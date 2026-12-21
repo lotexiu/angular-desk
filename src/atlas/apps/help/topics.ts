@@ -70,7 +70,7 @@ export const HELP_TOPICS: readonly THelpTopic[] = [
 		related: ['sinais', 'formularios'],
 		sections: [
 			{ paragraphs: ['Um controle headless (Switch, Slider, Select, Tabs, Menu, Dialog…) entrega estado, regras de teclado e os atributos ARIA de cada parte, sem decidir como parece. Você só espalha as partes no elemento que quiser.'] },
-			{ paragraphs: ['As intenções do usuário (toggle, choose, keydown) respeitam disabled e readOnly; set() é uma escrita programática e sempre passa.'], code: `const volume = new Slider({ min: 0, max: 100, value: 30 })\n<div [lxPart]="volume" partName="thumb" (keydown)="volume.keydown($event)"></div>` },
+			{ paragraphs: ['As intenções do usuário (toggle, choose, keydown) respeitam disabled e readOnly; set() é uma escrita programática e sempre passa.'], code: `const volume = new Slider({ min: 0, max: 100, value: 30 })\n<div [lxPart]="volume" partName="thumb" [lxKeys]="volume"></div>` },
 		],
 	},
 	{

@@ -5,21 +5,7 @@ import type { Signal } from '@angular/core'
 import { GestureUtils, PointerUtils, ScrollUtils } from '@lotexiu/dom'
 import type { LayerStack, PanZoom, Virtualizer } from '@lotexiu/typescript'
 
-type TKeyboardTarget = { keydown(event: KeyboardEvent): unknown }
-
 type TLayerOwner = { readonly id: string; readonly layers: LayerStack }
-
-@Directive({
-	selector: '[lxKeys]',
-	host: { '(keydown)': 'forward($event)' },
-})
-export class LxKeys {
-	readonly lxKeys = input.required<TKeyboardTarget>()
-
-	forward(event: KeyboardEvent): void {
-		this.lxKeys().keydown(event)
-	}
-}
 
 @Directive({ selector: '[lxPortal]' })
 export class LxPortal implements OnInit {

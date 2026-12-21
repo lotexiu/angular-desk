@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, ElementRef, input, output, viewChild } from '@angular/core'
-import { LxPart, track } from '@lotexiu/angular'
+import { LxKeys, LxPart, track } from '@lotexiu/angular'
 import type { Combobox, Listbox, Select } from '@lotexiu/typescript'
-import { bindLayer, bindOutsidePointer, LxKeys } from './bindings'
+import { bindLayer, bindOutsidePointer } from './bindings'
 import { IconView } from './icon'
 
 type TChoiceControl = Select<unknown, string> | Combobox<unknown, string> | Listbox<unknown, string>

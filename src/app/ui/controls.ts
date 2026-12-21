@@ -1,8 +1,7 @@
 import { ChangeDetectionStrategy, Component, effect, ElementRef, input, viewChild } from '@angular/core'
-import { LxPart, track } from '@lotexiu/angular'
+import { LxKeys, LxPart, track } from '@lotexiu/angular'
 import { PointerUtils } from '@lotexiu/dom'
 import { Checkbox, NumberField, RadioGroup, Select, Slider, Switch, TextField } from '@lotexiu/typescript'
-import { LxKeys } from './bindings'
 import { SelectView } from './choice-controls'
 
 const ERROR_MESSAGES: Readonly<Record<string, string>> = {
@@ -214,7 +213,7 @@ export class FormControlView {
 
 @Component({
 	selector: 'lx-number-input',
-	imports: [LxPart],
+	imports: [LxPart, LxKeys],
 	changeDetection: ChangeDetectionStrategy.OnPush,
 	template: `
 		<input
@@ -226,7 +225,7 @@ export class FormControlView {
 			[value]="text()"
 			[style.border-color]="invalid() ? 'var(--danger)' : null"
 			(input)="control().input(element.value)"
-			(keydown)="control().keydown($event)"
+			[lxKeys]="control()"
 			(focus)="control().focus()"
 			(blur)="control().blur()"
 		/>

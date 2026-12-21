@@ -234,6 +234,7 @@ export class ResponseGraphView {
 		return `Curva do equalizador. Banda ${this.selected() + 1} selecionada: ${formatFrequency(band.frequency)}, ${band.gain} dB. Setas movem, Page Up e Page Down trocam de banda, Delete remove.`
 	})
 	#dragged: { index: number; startX: number; startY: number; offset: number; moved: boolean } | null = null
+	#bandAddedByPress: { index: number; pressesSince: number } | undefined = undefined
 
 	constructor() {
 		effect((onCleanup) => {
@@ -340,6 +341,7 @@ export class ResponseGraphView {
 
 	pull(event: PointerEvent): void {
 		if (event.button !== 0) return
+		if (this.#bandAddedByPress !== undefined) this.#bandAddedByPress.pressesSince += 1
 		const { horizontal, vertical } = this.pointOf(event)
 		const near = this.dotNear(horizontal, vertical)
 		if (near !== undefined) {
@@ -353,6 +355,7 @@ export class ResponseGraphView {
 		}
 		const index = addBand(found.frequency, 0)
 		if (index === undefined) return
+		this.#bandAddedByPress = { index, pressesSince: 0 }
 		this.#startDrag(event, index, 0)
 	}
 
@@ -379,7 +382,10 @@ export class ResponseGraphView {
 	doubleClick(event: MouseEvent): void {
 		const { horizontal, vertical, frequency, gain } = this.pointOf(event)
 		const near = this.dotNear(horizontal, vertical)
+		const addedByThisDoubleClick = this.#bandAddedByPress
+		this.#bandAddedByPress = undefined
 		if (near !== undefined) {
+			if (addedByThisDoubleClick?.index === near && addedByThisDoubleClick.pressesSince === 1) return
 			removeBand(near)
 			return
 		}

@@ -1,8 +1,8 @@
 import { afterRenderEffect, ChangeDetectionStrategy, Component, ElementRef, input, viewChild } from '@angular/core'
-import { LxPart, track } from '@lotexiu/angular'
+import { LxKeys, LxPart, track } from '@lotexiu/angular'
 import { FloatingUtils, FocusUtils } from '@lotexiu/dom'
 import type { Dialog, Popover } from '@lotexiu/typescript'
-import { bindLayer, bindOutsidePointer, LxKeys, LxPortal } from './bindings'
+import { bindLayer, bindOutsidePointer, LxPortal } from './bindings'
 
 @Component({
 	selector: 'lx-dialog',
@@ -10,7 +10,7 @@ import { bindLayer, bindOutsidePointer, LxKeys, LxPortal } from './bindings'
 	changeDetection: ChangeDetectionStrategy.OnPush,
 	template: `
 		@if (open()) {
-			<div lxPortal class="scrim" [lxPart]="control()" partName="backdrop" (pointerdown)="$event.target === $event.currentTarget && control().interactOutside()">
+			<div lxPortal class="scrim" [lxPart]="control()" partName="backdrop" (pointerdown)="dismissFromBackdrop($event)">
 				<div #panel class="card" tabindex="-1" style="width: 360px; background: var(--surface); box-shadow: var(--window-shadow-active, 0 10px 30px rgba(0, 0, 0, 0.4)); outline: none" [lxPart]="control()" partName="content" [lxKeys]="control()">
 					<strong [lxPart]="control()" partName="title">{{ title() }}</strong>
 					@if (description()) {
@@ -28,6 +28,10 @@ export class DialogView {
 	readonly description = input<string>()
 	readonly open = track(this.control, (control) => control.value())
 	readonly panel = viewChild<ElementRef<HTMLElement>>('panel')
+
+	dismissFromBackdrop(event: PointerEvent): void {
+		if (event.target === event.currentTarget) this.control().interactOutside()
+	}
 
 	constructor() {
 		bindLayer(this.control, this.open)

@@ -1,5 +1,5 @@
-import { ChangeDetectionStrategy, Component, computed, input, signal } from '@angular/core'
-import { fromReactive } from '@lotexiu/angular'
+import { ChangeDetectionStrategy, Component, computed, effect, input, signal } from '@angular/core'
+import { fromReactive, track } from '@lotexiu/angular'
 import { Popover, StringUtils } from '@lotexiu/typescript'
 import { APP_BY_ID, appList } from '../../atlas/apps/registry'
 import { openContextMenu } from '../../atlas/core/context-menu'
@@ -58,11 +58,18 @@ export class StartMenuView {
 	readonly query = signal('')
 	readonly apps = fromReactive(appList)
 	readonly control = computed(() => new Popover({ placement: PLACEMENTS[this.position()], offset: 10 }))
+	readonly opened = track(this.control, (control) => control.value())
 	readonly visible = computed(() => {
 		const words = normalize(this.query()).split(' ')
 		return this.apps().filter((app) => words.every((word) => normalize(`${app.title} ${app.summary} ${CATEGORY_LABELS[app.category]}`).includes(word)))
 	})
 	readonly categories = computed(() => [...new Set(this.visible().map((app) => app.category))])
+
+	constructor() {
+		effect(() => {
+			if (!this.opened()) this.query.set('')
+		})
+	}
 
 	appsOf(category: TAppCategory): readonly TAppDefinition[] {
 		return this.visible().filter((app) => app.category === category)
