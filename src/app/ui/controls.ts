@@ -1,7 +1,7 @@
-import { ChangeDetectionStrategy, Component, ElementRef, input, viewChild } from '@angular/core'
+import { ChangeDetectionStrategy, Component, effect, ElementRef, input, viewChild } from '@angular/core'
 import { LxPart, track } from '@lotexiu/angular'
 import { PointerUtils } from '@lotexiu/dom'
-import { Checkbox, RadioGroup, Select, Slider, Switch, TextField } from '@lotexiu/typescript'
+import { Checkbox, NumberField, RadioGroup, Select, Slider, Switch, TextField } from '@lotexiu/typescript'
 import { LxKeys } from './bindings'
 import { SelectView } from './choice-controls'
 
@@ -210,4 +210,42 @@ export class FormControlView {
 	asRadioGroup = () => this.control() as RadioGroup<string, string>
 	asTextField = () => this.control() as TextField<unknown>
 	asSelect = () => this.control() as Select<unknown, string>
+}
+
+@Component({
+	selector: 'lx-number-input',
+	imports: [LxPart],
+	changeDetection: ChangeDetectionStrategy.OnPush,
+	template: `
+		<input
+			#element
+			[class]="className()"
+			[lxPart]="control()"
+			partName="input"
+			[attr.aria-label]="label()"
+			[value]="text()"
+			[style.border-color]="invalid() ? 'var(--danger)' : null"
+			(input)="control().input(element.value)"
+			(keydown)="control().keydown($event)"
+			(focus)="control().focus()"
+			(blur)="control().blur()"
+		/>
+	`,
+})
+export class NumberInputView {
+	readonly control = input.required<NumberField>()
+	readonly label = input.required<string>()
+	readonly className = input('field')
+	readonly element = viewChild.required<ElementRef<HTMLInputElement>>('element')
+	readonly text = track(this.control, (control) => control.text())
+	readonly invalid = track(this.control, (control) => control.invalid())
+
+	constructor() {
+		effect((onCleanup) => {
+			const element = this.element().nativeElement
+			const control = this.control()
+			element.addEventListener('wheel', control.wheel, { passive: false })
+			onCleanup(() => element.removeEventListener('wheel', control.wheel))
+		})
+	}
 }

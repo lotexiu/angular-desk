@@ -41,6 +41,6 @@ export const CONTROL_GUIDE = [
 	['Entrada', 'Volume antes do equalizador. Reduza quando houver aumentos, para não estourar. “Evitar estouro” calcula um valor.'],
 	['Delete', 'Remove a banda em foco na curva ou na tira de bandas. Duplo clique no ponto faz o mesmo.'],
 	['Setas', 'Na curva, mudam a frequência e o ganho do ponto em foco.'],
-	['Rolagem', 'Sobre a curva, muda o Q da banda selecionada.'],
+	['Rolagem', 'Sobre a curva, muda o Q da banda selecionada; com Shift, muda o ganho. Num campo numérico em foco, sobe ou desce o valor (Shift dá passos maiores).'],
 	['Criar banda', 'Puxe a linha do resultado, ou clique duas vezes num ponto vazio.'],
 ] as const

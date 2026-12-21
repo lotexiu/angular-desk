@@ -1,65 +1,49 @@
 import { ChangeDetectionStrategy, Component, computed, effect, ElementRef, input, output, viewChild } from '@angular/core'
 import { fromReactive, LxPart } from '@lotexiu/angular'
-import { AnalogBandUtils, computed as reactiveComputed, Disclosure, Select, signal as reactiveSignal, Slider, Switch, TextField, writable } from '@lotexiu/typescript'
-import type { TWritable } from '@lotexiu/typescript'
+import { AnalogBandUtils, computed as reactiveComputed, Disclosure, NumberField, Select, signal as reactiveSignal, Slider, Switch, writable } from '@lotexiu/typescript'
+import type { TNumberFieldOptions, TWritable } from '@lotexiu/typescript'
 import { FileUtils } from '@lotexiu/dom'
 import { activeBands, headroomFor, peakOf } from '../../../atlas/apps/equalizador/filters'
 import { readCurve, readEasyEffects, writeEasyEffects, writeEqualizerApo } from '../../../atlas/apps/equalizador/formats'
 import { regionOf, TYPE_GUIDE } from '../../../atlas/apps/equalizador/guide-texts'
 import { BAND_KIND_KEYS, BAND_KINDS, hasGain, hasSlope, usesControl } from '../../../atlas/apps/equalizador/kinds'
-import { clamp, LIMITS, SPECTRUM_RATES } from '../../../atlas/apps/equalizador/limits'
+import { LIMITS, SPECTRUM_RATES } from '../../../atlas/apps/equalizador/limits'
 import { PRESETS } from '../../../atlas/apps/equalizador/presets'
-import { addBand, applySetting, currentSetting, distributeBands, equalizerBands, equalizerComparison, equalizerEnabled, equalizerPreamp, equalizerProfile, equalizerSelected, equalizerUndo, flattenGains, formatFrequency, frequencyOfPitch, hearingComparison, measurementCurve, originalShown, removeBand, resetBand, selectBand, selectedGain, selectedKey, selectedLineShown, selectedPitch, selectedPreset, selectedQuality, selectedSlope, selectedType, selectedWidth, setBandCount, targetCurve, undoSetting, updateBand } from '../../../atlas/apps/equalizador/state'
+import { addBand, applySetting, bandCount, currentSetting, distributeBands, equalizerBands, equalizerComparison, equalizerEnabled, equalizerPreamp, equalizerProfile, equalizerSelected, equalizerUndo, flattenGains, formatFrequency, frequencyOfPitch, hearingComparison, measurementCurve, originalShown, removeBand, resetBand, selectBand, selectedFrequency, selectedGain, selectedKey, selectedLineShown, selectedPitch, selectedPreset, selectedQuality, selectedSlope, selectedType, selectedWidth, targetCurve, undoSetting, updateBand } from '../../../atlas/apps/equalizador/state'
 import type { TBand, TComparison, TCurvePoint } from '../../../atlas/apps/equalizador/types'
 import { SelectView } from '../../ui/choice-controls'
-import { SliderView, SwitchView, TextFieldView } from '../../ui/controls'
+import { NumberInputView, SliderView, SwitchView } from '../../ui/controls'
+import { linearSteps, semitoneSteps, shortNumber } from '../../../atlas/apps/equalizador/steps'
 import { IconView } from '../../ui/icon'
 import type { EqualizerSources } from './sources'
 
 @Component({
 	selector: 'lx-number-field',
-	imports: [TextFieldView],
+	imports: [NumberInputView],
 	changeDetection: ChangeDetectionStrategy.OnPush,
 	template: `
-		<div class="equalizer-number" role="presentation" (focusout)="commit()" (keydown)="pressed($event)">
-			<lx-text-field [control]="control" [label]="label()" />
+		<div class="equalizer-number">
+			<lx-number-input [control]="control()" [label]="label()" />
 		</div>
 	`,
 })
-export class NumberFieldView {
+export class EqualizerNumberView {
 	readonly label = input.required<string>()
-	readonly value = input.required<number>()
-	readonly committed = output<number>()
-	readonly control = new TextField()
-
-	constructor() {
-		effect(() => {
-			this.control.set(String(this.value()))
-		})
-	}
-
-	pressed(event: KeyboardEvent): void {
-		if (event.key === 'Enter') this.commit()
-	}
-
-	commit(): void {
-		const typed = this.control.value().trim().replace(',', '.')
-		this.control.set(String(this.value()))
-		if (typed !== '' && Number.isFinite(Number(typed)) && Number(typed) !== this.value()) this.committed.emit(Number(typed))
-	}
+	readonly options = input.required<TNumberFieldOptions>()
+	readonly control = computed(() => new NumberField({ format: shortNumber, ...this.options() }))
 }
 
 @Component({
 	selector: 'lx-general-panel',
 	host: { style: 'display: contents' },
-	imports: [NumberFieldView, SliderView],
+	imports: [EqualizerNumberView, SliderView],
 	changeDetection: ChangeDetectionStrategy.OnPush,
 	template: `
 		<div class="card">
 			<div class="row equalizer-line" data-typed title="Volume antes dos filtros">
 				<span class="small equalizer-label">Entrada</span>
 				<div class="grow"><lx-slider [control]="preampSlider" label="Entrada" /></div>
-				<lx-number-field label="Entrada em dB" [value]="preamp()" (committed)="setPreamp($event)" />
+				<lx-number-field label="Entrada em dB" [options]="preampField" />
 			</div>
 			<div class="row equalizer-line">
 				<span class="small equalizer-label">Volume</span>
@@ -77,14 +61,11 @@ export class GeneralPanelView {
 	readonly report = input.required<(message: string) => void>()
 	readonly bands = fromReactive(equalizerBands)
 	readonly preamp = fromReactive(equalizerPreamp)
+	readonly preampField: TNumberFieldOptions = { value: equalizerPreamp, min: LIMITS.preamp.minimum, max: LIMITS.preamp.maximum, stepper: linearSteps(0.5, 1) }
 	readonly preampSlider = new Slider({ min: LIMITS.preamp.minimum, max: LIMITS.preamp.maximum, step: 0.5, value: equalizerPreamp, format: (value) => `${value} dB` })
 	readonly volumeSlider = computed(() => new Slider({ min: 0, max: 1, step: 0.01, value: this.volume(), format: (value) => `${Math.round(value * 100)}%` }))
 	readonly peak = computed(() => peakOf(activeBands(this.bands()), this.preamp()))
 	readonly peakText = computed(() => (this.peak() > 0.05 ? `pico +${this.peak().toFixed(1)} dB: estoura` : `pico ${Math.min(this.peak(), 0).toFixed(1)} dB: ok`))
-
-	setPreamp(value: number): void {
-		equalizerPreamp.set(clamp(value, LIMITS.preamp))
-	}
 
 	avoidClipping(): void {
 		const next = headroomFor(activeBands(this.bands()))
@@ -171,7 +152,7 @@ export class SourceBarView {
 @Component({
 	selector: 'lx-band-panel',
 	host: { style: 'display: contents' },
-	imports: [IconView, NumberFieldView, SelectView, SliderView],
+	imports: [IconView, EqualizerNumberView, SelectView, SliderView],
 	changeDetection: ChangeDetectionStrategy.OnPush,
 	template: `
 		<div class="card">
@@ -187,22 +168,22 @@ export class SourceBarView {
 			<div class="row equalizer-line" data-typed [attr.data-off]="uses('frequency') ? null : ''" [inert]="!uses('frequency')">
 				<span class="small equalizer-label">Freq.</span>
 				<div class="grow"><lx-slider [control]="frequency" label="Frequência" /></div>
-				<lx-number-field label="Frequência em Hz" [value]="band().frequency" (committed)="change({ frequency: $event })" />
+				<lx-number-field label="Frequência em Hz" [options]="frequencyField" />
 			</div>
 			<div class="row equalizer-line" data-typed [attr.data-off]="uses('gain') ? null : ''" [inert]="!uses('gain')">
 				<span class="small equalizer-label">Ganho</span>
 				<div class="grow"><lx-slider [control]="gain" label="Ganho" /></div>
-				<lx-number-field label="Ganho em dB" [value]="band().gain" (committed)="change({ gain: $event })" />
+				<lx-number-field label="Ganho em dB" [options]="gainField" />
 			</div>
 			<div class="row equalizer-line" data-typed [attr.data-off]="uses('quality') ? null : ''" [inert]="!uses('quality')">
 				<span class="small equalizer-label">Q</span>
 				<div class="grow"><lx-slider [control]="quality" label="Q" /></div>
-				<lx-number-field label="Valor do Q" [value]="band().quality" (committed)="change({ quality: $event })" />
+				<lx-number-field label="Valor do Q" [options]="qualityField" />
 			</div>
 			<div class="row equalizer-line" data-typed [attr.data-off]="uses('width') ? null : ''" [inert]="!uses('width')">
 				<span class="small equalizer-label">Width</span>
 				<div class="grow"><lx-slider [control]="width" label="Width em oitavas" /></div>
-				<lx-number-field label="Width em oitavas" [value]="band().width" (committed)="change({ width: $event })" />
+				<lx-number-field label="Width em oitavas" [options]="widthField" />
 			</div>
 			<div class="row">
 				<button type="button" class="btn" data-size="small" [attr.aria-pressed]="band().solo" [attr.data-kind]="band().solo ? 'primary' : null" (click)="change({ solo: !band().solo })">Solo</button>
@@ -228,6 +209,10 @@ export class BandPanelView {
 	readonly frequency = new Slider({ min: 0, max: 1, step: 0.005, value: selectedPitch, format: (ratio) => formatFrequency(frequencyOfPitch(ratio)) })
 	readonly gain = new Slider({ min: LIMITS.gain.minimum, max: LIMITS.gain.maximum, step: 0.5, value: selectedGain, format: (value) => `${value} dB` })
 	readonly width = new Slider({ min: LIMITS.width.minimum, max: LIMITS.width.maximum, step: 0.1, value: selectedWidth, format: (value) => `${value} oit.` })
+	readonly frequencyField: TNumberFieldOptions = { value: selectedFrequency, min: LIMITS.storedFrequency.minimum, max: LIMITS.storedFrequency.maximum, stepper: semitoneSteps }
+	readonly gainField: TNumberFieldOptions = { value: selectedGain, min: LIMITS.gain.minimum, max: LIMITS.gain.maximum, stepper: linearSteps(0.1, 1) }
+	readonly qualityField: TNumberFieldOptions = { value: selectedQuality, min: LIMITS.quality.minimum, max: LIMITS.quality.maximum, stepper: linearSteps(0.01, 0.1) }
+	readonly widthField: TNumberFieldOptions = { value: selectedWidth, min: LIMITS.width.minimum, max: LIMITS.width.maximum, stepper: linearSteps(0.1, 1) }
 	readonly quality = new Slider({ min: LIMITS.sliderQuality.minimum, max: LIMITS.sliderQuality.maximum, step: 0.1, value: selectedQuality, format: (value) => value.toFixed(2) })
 	readonly band = computed(() => this.bands()[this.selected()])
 	readonly region = computed(() => regionOf(this.band().frequency))
@@ -264,13 +249,13 @@ const FILE_NAMES = { output: 'headset', input: 'microfone' } as const
 @Component({
 	selector: 'lx-band-bar',
 	host: { style: 'display: contents' },
-	imports: [IconView, NumberFieldView, SelectView],
+	imports: [IconView, EqualizerNumberView, SelectView],
 	changeDetection: ChangeDetectionStrategy.OnPush,
 	template: `
 		<div class="card equalizer-dock">
 			<div class="row equalizer-tools">
 				<span class="small">Bandas</span>
-				<lx-number-field label="Quantidade de bandas" [value]="bands().length" (committed)="setCount($event)" />
+				<lx-number-field label="Quantidade de bandas" [options]="countField" />
 				<button type="button" class="btn" data-size="small" title="Redistribui as frequências de 20 Hz a 20 kHz" (click)="distribute()">Distribuir</button>
 				<button type="button" class="btn" data-size="small" (click)="flatten()">Zerar ganhos</button>
 				<div class="equalizer-wide"><lx-select [control]="preset" label="Preset" placeholder="Personalizado" [opensUpward]="true" /></div>
@@ -312,7 +297,7 @@ export class BandBarView {
 	readonly preset = new Select<unknown, string>({ items: Object.entries(PRESETS).map(([value, { label }]) => ({ value, label })), value: selectedPreset })
 	readonly strip = viewChild.required<ElementRef<HTMLDivElement>>('strip')
 	readonly active = computed(() => activeBands(this.bands()))
-	readonly setCount = setBandCount
+	readonly countField: TNumberFieldOptions = { value: bandCount, min: 1, max: LIMITS.bands, step: 1 }
 	readonly distribute = distributeBands
 	readonly flatten = flattenGains
 	readonly undo = undoSetting
@@ -386,7 +371,7 @@ export class BandBarView {
 		event.preventDefault()
 		event.stopPropagation()
 		removeBand(equalizerSelected())
-		requestAnimationFrame(() => this.strip().nativeElement.querySelector<HTMLButtonElement>('[aria-pressed="true"]')?.focus())
+		requestAnimationFrame(() => requestAnimationFrame(() => this.strip().nativeElement.querySelector<HTMLButtonElement>('[aria-pressed="true"]')?.focus({ preventScroll: true })))
 	}
 }
 

@@ -1,3 +1,8 @@
 @import './atlas/index.css';
 
 .equalizer > lx-tabs > div { height: 100%; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); }
+.creator-editor > lx-tabs > div { grid-template-rows: auto minmax(0, 1fr); min-height: 0; }
+.creator-editor lx-code-editor { display: grid; min-height: 0; }
+.browser-omnibox > lx-text-field, .browser-home-search > lx-text-field { display: block; flex: 1; min-width: 0; }
+.browser-omnibox > lx-icon { position: absolute; left: 12px; color: var(--muted); pointer-events: none; }
+.browser-home-search > lx-icon { position: absolute; left: 16px; color: var(--muted); pointer-events: none; z-index: 1; }

@@ -1,9 +1,11 @@
 import { ChangeDetectionStrategy, Component, input } from '@angular/core'
-import { RadioGroup, Slider, Switch } from '@lotexiu/typescript'
+import { RadioGroup, Slider, Switch, writable } from '@lotexiu/typescript'
 import { lockScreen } from '../../../atlas/core/lock'
 import { doNotDisturb, notify } from '../../../atlas/core/notifications'
 import { CURSOR_CHOICES, cursorChoice, PANEL_ALIGNMENTS, PANEL_POSITIONS, PANEL_SIZE, panelAlignment, panelAutoHide, panelFitContent, panelFloating, panelFrameRate, panelLabels, panelPosition, panelSize } from '../../../atlas/core/panel'
-import { restoreDefaultShortcuts } from '../../../atlas/core/shortcuts'
+import { alignShortcuts, ICON_FLOWS, ICON_SIZE_KEYS, restoreDefaultShortcuts, shortcutFlow, shortcutIconSize, shortcutSnap } from '../../../atlas/core/shortcuts'
+import type { TIconFlow, TIconSize } from '../../../atlas/core/shortcuts'
+import { deskArea } from '../../../atlas/core/viewport'
 import { soundsEnabled } from '../../../atlas/core/sounds'
 import { RadioGroupView, SliderView, SwitchView } from '../../ui/controls'
 import { IconView } from '../../ui/icon'
@@ -20,6 +22,10 @@ const LABELS: Readonly<Record<string, string>> = {
 	neon: 'Neon',
 	pixel: 'Pixel',
 	large: 'Grande',
+	small: 'Pequeno',
+	medium: 'Médio',
+	columns: 'Em colunas',
+	rows: 'Em linhas',
 }
 
 const labelOf = (key: string) => LABELS[key]
@@ -29,7 +35,7 @@ const labelOf = (key: string) => LABELS[key]
 	changeDetection: ChangeDetectionStrategy.OnPush,
 	template: `
 		<div class="row">
-			<span class="small" style="width: 170px">{{ label() }}</span>
+			<span class="small settings-label">{{ label() }}</span>
 			<div class="grow"><ng-content /></div>
 		</div>
 	`,
@@ -45,6 +51,7 @@ export class SettingView {
 	template: `
 		<div class="page">
 			<lx-page-header title="Configurações" summary="Cada opção é um signal guardado no navegador; os controles headless escrevem direto nele e a mesa reage." />
+			<div class="settings-columns">
 			<div class="card">
 				<h3>Painel</h3>
 				<lx-setting label="Posição"><lx-radio-group [control]="position" /></lx-setting>
@@ -55,6 +62,14 @@ export class SettingView {
 				<lx-setting label="Ocultar automaticamente"><lx-switch [control]="autoHide" label="Ocultar automaticamente" /></lx-setting>
 				<lx-setting label="Nome nas tarefas"><lx-switch [control]="labels" label="Nome nas tarefas" /></lx-setting>
 				<lx-setting label="Mostrar fps"><lx-switch [control]="frameRate" label="Mostrar fps" /></lx-setting>
+			</div>
+			<div class="card">
+				<h3>Área de trabalho</h3>
+				<lx-setting label="Tamanho dos ícones"><lx-radio-group [control]="iconSize" /></lx-setting>
+				<lx-setting label="Organizar"><lx-radio-group [control]="iconFlow" /></lx-setting>
+				<lx-setting label="Alinhar à grade"><lx-switch [control]="snap" label="Alinhar à grade" /></lx-setting>
+				<p class="muted small">Nos atalhos: setas mudam a seleção (Shift soma), Enter abre, Delete remove, F2 renomeia, Ctrl+A seleciona todos e Esc limpa.</p>
+				<div class="row"><button type="button" class="btn" (click)="alignNow()">Alinhar agora</button></div>
 			</div>
 			<div class="card">
 				<h3>Cursor</h3>
@@ -75,6 +90,7 @@ export class SettingView {
 					<button type="button" class="btn" (click)="restoreShortcuts()">Restaurar atalhos padrão</button>
 				</div>
 			</div>
+			</div>
 		</div>
 	`,
 })
@@ -90,6 +106,13 @@ export class SettingsLabView {
 	readonly frameRate = new Switch({ value: panelFrameRate })
 	readonly sounds = new Switch({ value: soundsEnabled })
 	readonly silence = new Switch({ value: doNotDisturb })
+	readonly iconSize = new RadioGroup<string, string>({ items: ICON_SIZE_KEYS, label: labelOf, value: writable<string | undefined>(() => shortcutIconSize(), (value) => shortcutIconSize.set(value as TIconSize)) })
+	readonly iconFlow = new RadioGroup<string, string>({ items: ICON_FLOWS, label: labelOf, value: writable<string | undefined>(() => shortcutFlow(), (value) => shortcutFlow.set(value as TIconFlow)) })
+	readonly snap = new Switch({ value: shortcutSnap })
+
+	alignNow(): void {
+		alignShortcuts(deskArea())
+	}
 
 	testNotification(): void {
 		notify('Teste', 'É assim que uma notificação aparece.')

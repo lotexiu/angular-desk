@@ -1,6 +1,7 @@
-.bg-pixel { position: absolute; inset: 0; background-color: var(--bg); background-image: linear-gradient(45deg, color-mix(in srgb, var(--bg) 88%, white) 25%, transparent 25%, transparent 75%, color-mix(in srgb, var(--bg) 88%, white) 75%), linear-gradient(45deg, color-mix(in srgb, var(--bg) 88%, white) 25%, transparent 25%, transparent 75%, color-mix(in srgb, var(--bg) 88%, white) 75%); background-size: 64px 64px; background-position: 0 0, 32px 32px; animation: pixel-slide 4s steps(8) infinite; }
-@keyframes pixel-slide { to { background-position: 64px 64px, 96px 96px; } }
-html[data-animated='false'] .bg-pixel { animation: none; }
+.bg-pixel { position: absolute; inset: 0; overflow: hidden; background-color: var(--bg); }
+.bg-pixel::before { content: ''; position: absolute; inset: -64px 0 0 -64px; background-image: linear-gradient(45deg, color-mix(in srgb, var(--bg) 88%, white) 25%, transparent 25%, transparent 75%, color-mix(in srgb, var(--bg) 88%, white) 75%), linear-gradient(45deg, color-mix(in srgb, var(--bg) 88%, white) 25%, transparent 25%, transparent 75%, color-mix(in srgb, var(--bg) 88%, white) 75%); background-size: 64px 64px; background-position: 0 0, 32px 32px; will-change: transform; animation: pixel-slide 4s steps(8) infinite; }
+@keyframes pixel-slide { to { transform: translate(64px, 64px); } }
+html[data-animated='false'] .bg-pixel::before { animation: none; }
 [data-style='pixel'] { image-rendering: pixelated; }
 [data-style='pixel'] .window, [data-style='pixel'] .btn, [data-style='pixel'] .card, [data-style='pixel'] .field, [data-style='pixel'] .listbox, [data-style='pixel'] .popup, [data-style='pixel'] .task, [data-style='pixel'] .badge, [data-style='pixel'] .window-button { border-radius: 0; }
 [data-style='pixel'] .window-title, [data-style='pixel'] .btn, [data-style='pixel'] .task, [data-style='pixel'] h1, [data-style='pixel'] h2, [data-style='pixel'] h3 { font-size: 11px; line-height: 1.6; text-transform: uppercase; }

@@ -40,9 +40,9 @@ const formatRate = (value: number) => (value >= MILLION ? `${(value / MILLION).t
 	changeDetection: ChangeDetectionStrategy.OnPush,
 	template: `
 		<div class="page">
-			<div class="card row" style="justify-content: space-between">
-				<span class="small muted">Taxa de atualização dos gráficos</span>
-				<div style="width: 240px"><lx-select [control]="refreshControl" label="Taxa de atualização dos gráficos" /></div>
+			<div class="row" style="justify-content: flex-end">
+				<span class="small muted">Gráficos atualizam a cada</span>
+				<div style="width: 220px"><lx-select [control]="refreshControl" label="Taxa de atualização dos gráficos" /></div>
 			</div>
 			<div class="grid" style="grid-template-columns: repeat(auto-fit, minmax(120px, 1fr))">
 				<div class="card stat"><span class="muted small">Quadros/s</span><strong>{{ rate() === undefined ? '—' : roundedRate() }}</strong></div>
@@ -50,6 +50,7 @@ const formatRate = (value: number) => (value >= MILLION ? `${(value / MILLION).t
 				<div class="card stat"><span class="muted small">Quadros longos</span><strong>{{ longCount() }} <span class="muted small">/ {{ total() }}</span></strong></div>
 				<div class="card stat"><span class="muted small">Janelas</span><strong>{{ windows().length }}</strong></div>
 			</div>
+			<div class="grid" style="grid-template-columns: repeat(auto-fit, minmax(340px, 1fr))">
 			<div class="card"><h3>Tempo de cada quadro (ms) — meta {{ budget }} ms</h3><lx-line-chart [values]="times()" [minimum]="0" [maximum]="50" unit=" ms" [threshold]="budget" [smooth]="false" color="var(--warning)" /></div>
 			<div class="card"><h3>Quadros por segundo</h3><lx-line-chart [values]="rates()" [minimum]="0" [maximum]="70" color="var(--success)" /></div>
 			<div class="card">
@@ -59,6 +60,7 @@ const formatRate = (value: number) => (value >= MILLION ? `${(value / MILLION).t
 				} @else {
 					<p class="muted small">Este navegador não expõe <span class="mono">performance.memory</span> (só o Chromium expõe).</p>
 				}
+			</div>
 			</div>
 		</div>
 	`,

@@ -14,6 +14,7 @@ export const LIVE_BLUR_WINDOWS = 3
 
 export const METRICS_REFRESH_CHOICES = [
 	{ value: '0', label: 'A cada quadro', milliseconds: 0 },
+	{ value: '50', label: '50 ms (20 por segundo)', milliseconds: 50 },
 	{ value: '100', label: '100 ms (10 por segundo)', milliseconds: 100 },
 	{ value: '250', label: '250 ms (4 por segundo)', milliseconds: 250 },
 	{ value: '500', label: '500 ms (2 por segundo)', milliseconds: 500 },

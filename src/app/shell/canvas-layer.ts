@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, effect, ElementRef, input, viewChild } from '@angular/core'
+import { ChangeDetectionStrategy, Component, effect, ElementRef, input, untracked, viewChild } from '@angular/core'
 import { fromReactive } from '@lotexiu/angular'
 import { CanvasUtils } from '@lotexiu/dom'
 import type { TCanvasMount } from '@lotexiu/dom'
@@ -20,6 +20,7 @@ export class CanvasLayerView {
 	readonly opacity = input<number>()
 	readonly container = viewChild.required<ElementRef<HTMLDivElement>>('container')
 	readonly adjustments = fromReactive(deskTheme.activeAdjustments)
+	readonly mode = fromReactive(deskTheme.mode)
 	#renderer: TCanvasMount | undefined
 
 	constructor() {
@@ -35,6 +36,7 @@ export class CanvasLayerView {
 				fallback: PROGRAMS.get(program),
 				interactive,
 				animated: this.adjustments().animated !== false,
+				settings: { mode: untracked(this.mode) },
 				onReport: (report) => reportRender.cost(layer, report),
 				onThread: (mode) => {
 					container.dataset['render'] = mode
@@ -50,6 +52,10 @@ export class CanvasLayerView {
 		})
 		effect(() => {
 			this.#renderer?.setAnimated(this.adjustments().animated !== false)
+		})
+		effect(() => {
+			const mode = this.mode()
+			untracked(() => this.#renderer?.setSettings({ mode }))
 		})
 	}
 }

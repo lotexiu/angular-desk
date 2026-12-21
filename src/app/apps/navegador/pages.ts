@@ -1,7 +1,8 @@
 import { NgTemplateOutlet } from '@angular/common'
-import { ChangeDetectionStrategy, Component, computed, Directive, input, signal } from '@angular/core'
+import { ChangeDetectionStrategy, Component, computed, Directive, effect, ElementRef, input, signal, viewChild } from '@angular/core'
 import { fromReactive, track } from '@lotexiu/angular'
 import { cep, detectPersonOrCompany, phone, UF_LIST } from '@lotexiu/br'
+import { InputStateUtils } from '@lotexiu/dom'
 import { Duration, IdUtils, KeyboardState, MouseState, PlainTime, Select, signal as reactiveSignal, StringUtils, TextField } from '@lotexiu/typescript'
 import { HELP_TOPICS } from '../../../atlas/apps/help/topics'
 import { HOME_ADDRESS, searchAddress } from '../../../atlas/apps/navegador/address'
@@ -33,19 +34,19 @@ const SITES = [
 	imports: [IconView, TextFieldView],
 	changeDetection: ChangeDetectionStrategy.OnPush,
 	template: `
-		<div class="grid">
-			<h2>Internet de mentira</h2>
-			<form class="row" style="flex-wrap: nowrap" (submit)="submitSearch($event)">
+		<div class="browser-home">
+			<h2 class="browser-home-title">Internet de mentira</h2>
+			<form class="browser-home-search" (submit)="submitSearch($event)">
+				<lx-icon name="Search" [size]="16" />
 				<lx-text-field [control]="search" label="Buscar na mesa" placeholder="Buscar apps e ajuda…" />
-				<button type="submit" class="btn" data-kind="primary"><lx-icon name="Search" [size]="16" /> Buscar</button>
 			</form>
-			<div class="grid" style="grid-template-columns: repeat(auto-fit, minmax(200px, 1fr))">
+			<div class="browser-home-tiles">
 				@for (site of sites; track site.address) {
-					<div class="card">
-						<h3 class="row"><lx-icon [name]="site.icon" [size]="18" /> {{ site.title }}</h3>
-						<p class="muted small">{{ site.summary }}</p>
-						<button type="button" class="btn" data-size="small" (click)="go()(site.address)">Visitar</button>
-					</div>
+					<button type="button" class="card browser-home-tile" [attr.title]="site.address" (click)="go()(site.address)">
+						<span class="browser-home-icon"><lx-icon [name]="site.icon" [size]="20" /></span>
+						<b>{{ site.title }}</b>
+						<span class="muted small">{{ site.summary }}</span>
+					</button>
 				}
 			</div>
 		</div>
@@ -287,7 +288,7 @@ export class BrowserTravelPage extends BrowserPage {
 	}
 }
 
-const BUTTON_NAMES = ['esquerdo', 'meio', 'direito']
+const BUTTON_NAMES = ['esquerdo', 'meio', 'direito', 'voltar', 'avançar']
 
 @Component({
 	selector: 'lx-browser-inputs',
@@ -297,18 +298,12 @@ const BUTTON_NAMES = ['esquerdo', 'meio', 'direito']
 			<h2>Visor de entradas</h2>
 			<p class="muted small">Clique na área, segure teclas e botões. Tab sai dela.</p>
 			<div
+				#area
 				class="card"
 				role="application"
 				aria-label="Área de teste de teclado e mouse"
 				tabindex="0"
 				style="min-height: 180px; place-content: center; justify-items: center; touch-action: none"
-				(keydown)="pressKey($event)"
-				(keyup)="keyboard.release($any($event).code)"
-				(blur)="resetInputs()"
-				(pointermove)="move($event)"
-				(pointerdown)="pressPointer($event)"
-				(pointerup)="mouse.release($event.button)"
-				(contextmenu)="blockContextMenu($event)"
 			>
 				<strong class="mono" style="font-size: 22px">{{ keys() === '' ? 'nenhuma tecla' : keys() }}</strong>
 				<span>Botões: {{ buttons() === '' ? 'nenhum' : buttons() }}</span>
@@ -319,9 +314,10 @@ const BUTTON_NAMES = ['esquerdo', 'meio', 'direito']
 	`,
 })
 export class BrowserInputsPage extends BrowserPage {
-	readonly code = "const teclado = new KeyboardState()\nteclado.press(event.code)\nteclado.combo()   // ['ControlLeft', 'KeyK']"
+	readonly code = "const teclado = new KeyboardState()\nconst mouse = new MouseState()\nInputStateUtils.bind(area, { keyboard: teclado, mouse })\nteclado.combo()   // ['ControlLeft', 'KeyK']\nmouse.combo()     // [0, 2]: esquerdo + direito"
 	readonly keyboard = new KeyboardState<string>()
 	readonly mouse = new MouseState<number>()
+	readonly area = viewChild.required<ElementRef<HTMLElement>>('area')
 	readonly keys = track(this.keyboard, (keyboard) => keyboard.combo().join(' + '))
 	readonly buttons = track(this.mouse, (mouse) =>
 		mouse
@@ -331,34 +327,11 @@ export class BrowserInputsPage extends BrowserPage {
 	)
 	readonly position = track(this.mouse, (mouse) => `${mouse.position().x}, ${mouse.position().y}`)
 
-	move(event: PointerEvent): void {
-		const bounds = (event.currentTarget as HTMLElement).getBoundingClientRect()
-		this.mouse.move(Math.round(event.clientX - bounds.left), Math.round(event.clientY - bounds.top))
-	}
-
-	pressKey(event: KeyboardEvent): void {
-		if (event.code === 'Tab') return
-		event.preventDefault()
-		event.stopPropagation()
-		this.keyboard.press(event.code)
-	}
-
-	pressPointer(event: PointerEvent): void {
-		const area = event.currentTarget as HTMLElement
-		area.setPointerCapture(event.pointerId)
-		area.focus()
-		this.mouse.press(event.button)
-		this.move(event)
-	}
-
-	resetInputs(): void {
-		this.keyboard.reset()
-		this.mouse.reset()
-	}
-
-	blockContextMenu(event: Event): void {
-		event.preventDefault()
-		event.stopPropagation()
+	constructor() {
+		super()
+		effect((onCleanup) => {
+			onCleanup(InputStateUtils.bind(this.area().nativeElement, { keyboard: this.keyboard, mouse: this.mouse }))
+		})
 	}
 }
 

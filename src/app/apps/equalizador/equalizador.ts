@@ -68,7 +68,7 @@ export class EqualizerLabView {
 	readonly engine = new EqualizerEngine()
 	readonly volumeValue = reactiveSignal(DEFAULT_VOLUME)
 	readonly spectrumShown = reactiveSignal(true)
-	readonly spectrumRate = reactiveSignal<string | undefined>(String(SPECTRUM_RATES[1]))
+	readonly spectrumRate = reactiveSignal<string | undefined>(String(SPECTRUM_RATES[0]))
 	readonly sections = new Tabs<unknown, string>({
 		items: [
 			{ value: 'studio', label: 'Estúdio' },

@@ -6,6 +6,7 @@ import { APP_BY_ID } from '../../atlas/apps/registry'
 import { openContextMenu } from '../../atlas/core/context-menu'
 import { currentWorkspace, desk, moveToWorkspace, openApp, windowWorkspaces, windowsHere, workspaceOf, WORKSPACES } from '../../atlas/core/desk'
 import { framesPerSecond } from '../../atlas/core/metrics'
+import { liveBlurLimit } from '../../atlas/core/quality'
 import { PANEL_FLOAT_MARGIN, panelAlignment, panelAutoHide, panelFitContent, panelFloating, panelFrameRate, panelLabels, panelPosition, panelSize, panelThickness } from '../../atlas/core/panel'
 import type { TPanelPosition } from '../../atlas/core/panel'
 import type { TAppWindowData } from '../../atlas/core/types'
@@ -97,6 +98,7 @@ export class FrameRateView {
 			[attr.data-fit]="fitContent() ? '' : null"
 			[attr.data-autohide]="autoHide() ? '' : null"
 			[attr.data-align]="alignment()"
+			[attr.data-lod]="liveLimit() > 0 ? 'live' : 'flat'"
 			[style.width.px]="vertical() ? thickness() : null"
 			[style.height.px]="vertical() ? null : thickness()"
 			[style.--panel-margin]="(floating() ? panelMargin : 0) + 'px'"
@@ -144,6 +146,7 @@ export class TaskbarView {
 	readonly alignment = fromReactive(panelAlignment)
 	readonly labels = fromReactive(panelLabels)
 	readonly showFrameRate = fromReactive(panelFrameRate)
+	readonly liveLimit = fromReactive(liveBlurLimit)
 	readonly workspace = fromReactive(currentWorkspace)
 	readonly assignments = fromReactive(windowWorkspaces)
 	readonly pager = new RadioGroup<string, string>({ items: WORKSPACES, label: (key) => key, value: currentWorkspace })

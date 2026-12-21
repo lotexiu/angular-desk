@@ -137,7 +137,8 @@ const changeDraft = (field: TField | 'name', value: string) => draft.set({ ...dr
 	imports: [AppSandboxView, CodeEditorView, IconView, SelectView, TabsView, TextFieldView],
 	changeDetection: ChangeDetectionStrategy.OnPush,
 	template: `
-		<div class="page">
+		<div class="creator">
+			<div class="creator-layout">
 			<div class="row">
 				<div style="width: 220px"><lx-text-field [control]="name" label="Nome do app" placeholder="Nome do app" /></div>
 				<div style="width: 210px"><lx-select [control]="template" label="Modelo" placeholder="Usar um modelo…" /></div>
@@ -145,8 +146,8 @@ const changeDraft = (field: TField | 'name', value: string) => draft.set({ ...dr
 				<button type="button" class="btn" (click)="save()"><lx-icon name="Save" [size]="16" /> Salvar</button>
 				<button type="button" class="btn" (click)="pin()"><lx-icon name="Pin" [size]="16" /> Criar atalho</button>
 			</div>
-			<div class="grid" style="grid-template-columns: repeat(auto-fit, minmax(340px, 1fr))">
-				<div class="card">
+			<div class="creator-workspace">
+				<div class="card creator-editor">
 					<lx-tabs [control]="tabs" label="Arquivos do app">
 						<ng-template let-selected>
 							<lx-code-editor [label]="'Código ' + selected" [value]="valueOf(selected)" [segments]="selected === 'script' ? script().segments : undefined" (changed)="changeDraft(selected, $event)" />
@@ -154,8 +155,8 @@ const changeDraft = (field: TField | 'name', value: string) => draft.set({ ...dr
 					</lx-tabs>
 					<p class="small muted" role="status">{{ script().openLine === null ? 'Sem blocos abertos no JavaScript.' : 'JavaScript: há um bloco aberto e não fechado (linha ' + script().openLine + ').' }}</p>
 				</div>
-				<div class="card">
-					<div style="height: 300px">
+				<div class="card creator-run">
+					<div class="creator-preview">
 						@if (running().source === null) {
 							<p class="muted small">O código não roda sozinho. Clique em Executar para ver o app.</p>
 						} @else {
@@ -165,7 +166,7 @@ const changeDraft = (field: TField | 'name', value: string) => draft.set({ ...dr
 						}
 					</div>
 					<span class="small muted">Console</span>
-					<div class="code" style="height: 90px">
+					<div class="code creator-console">
 						@if (messages().length === 0) {
 							<span class="muted">console.log aparece aqui</span>
 						} @else {
@@ -177,7 +178,7 @@ const changeDraft = (field: TField | 'name', value: string) => draft.set({ ...dr
 				</div>
 			</div>
 			@if (saved().length > 0) {
-				<div class="card">
+				<div class="card creator-saved">
 					<h3>Meus apps</h3>
 					@for (app of saved(); track app.id) {
 						<div class="row">
@@ -190,6 +191,7 @@ const changeDraft = (field: TField | 'name', value: string) => draft.set({ ...dr
 					}
 				</div>
 			}
+			</div>
 		</div>
 	`,
 })

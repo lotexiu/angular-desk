@@ -1,14 +1,29 @@
-import { signal } from '@lotexiu/typescript'
+import { FunctionUtils, signal } from '@lotexiu/typescript'
+
+const WRITE_DELAY = 300
+
+const pendingWrites = new Set<() => void>()
+
+const flushWrites = () => pendingWrites.forEach((flush) => flush())
+
+if (typeof window !== 'undefined') {
+	window.addEventListener('pagehide', flushWrites)
+	document.addEventListener('visibilitychange', () => {
+		if (document.visibilityState === 'hidden') flushWrites()
+	})
+}
 
 export function persistedSignal<Value>(key: string, initial: Value, accept: (stored: unknown) => boolean) {
 	const state = signal<Value>(read(key, initial, accept))
-	state.subscribe(() => {
+	const write = FunctionUtils.debounce(() => {
 		try {
 			localStorage.setItem(key, JSON.stringify(state()))
 		} catch {
 			return
 		}
-	})
+	}, WRITE_DELAY)
+	pendingWrites.add(write.flush)
+	state.subscribe(() => write())
 	return state
 }
 

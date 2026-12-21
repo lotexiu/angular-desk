@@ -1,4 +1,4 @@
-import { computed, signal, writable } from '@lotexiu/typescript'
+import { Signal, computed, signal, writable } from '@lotexiu/typescript'
 import { isBetween, isBoolean, isOneOf, persistedSignal } from '../../core/persisted'
 import { headroomFor } from './filters'
 import { BAND_KIND_KEYS } from './kinds'
@@ -62,16 +62,20 @@ export function updateBand(index: number, changes: Partial<TBand>) {
 export function addBand(frequency: number, gain: number): number | undefined {
 	const bands = equalizerBands()
 	if (bands.length >= LIMITS.bands) return undefined
-	equalizerBands.set([...bands, normalize({ type: 'bell', frequency, gain, quality: DEFAULT_QUALITY, width: DEFAULT_WIDTH, slope: 1, solo: bands.some((band) => band.solo), mute: false })])
-	equalizerChosenBand.set(bands.length)
+	Signal.batch(() => {
+		equalizerBands.set([...bands, normalize({ type: 'bell', frequency, gain, quality: DEFAULT_QUALITY, width: DEFAULT_WIDTH, slope: 1, solo: bands.some((band) => band.solo), mute: false })])
+		equalizerChosenBand.set(bands.length)
+	})
 	return bands.length
 }
 
 export function removeBand(index: number) {
 	const bands = equalizerBands()
 	if (bands.length <= 1) return
-	equalizerBands.set(bands.filter((_band, position) => position !== index))
-	equalizerChosenBand.set(Math.max(0, index - 1))
+	Signal.batch(() => {
+		equalizerBands.set(bands.filter((_band, position) => position !== index))
+		equalizerChosenBand.set(Math.max(0, index - 1))
+	})
 }
 
 export function spreadBands(count: number): readonly TBand[] {
@@ -102,15 +106,19 @@ export function resetBand(index: number) {
 }
 
 export function flattenGains() {
-	equalizerBands.set(equalizerBands().map((band) => ({ ...band, gain: 0 })))
-	equalizerPreamp.set(0)
+	Signal.batch(() => {
+		equalizerBands.set(equalizerBands().map((band) => ({ ...band, gain: 0 })))
+		equalizerPreamp.set(0)
+	})
 }
 
 export function applySetting({ bands, preamp }: TSetting) {
-	if (equalizerUndo() === undefined) equalizerUndo.set(currentSetting())
-	equalizerBands.set([...bands].map(normalize).sort((left, right) => left.frequency - right.frequency))
-	equalizerPreamp.set(preamp)
-	equalizerChosenBand.set(0)
+	Signal.batch(() => {
+		if (equalizerUndo() === undefined) equalizerUndo.set(currentSetting())
+		equalizerBands.set([...bands].map(normalize).sort((left, right) => left.frequency - right.frequency))
+		equalizerPreamp.set(preamp)
+		equalizerChosenBand.set(0)
+	})
 }
 
 export const applyBands = (bands: readonly TBand[]) => applySetting({ bands, preamp: headroomFor(bands) })
@@ -118,20 +126,24 @@ export const applyBands = (bands: readonly TBand[]) => applySetting({ bands, pre
 export function undoSetting() {
 	const previous = equalizerUndo()
 	if (previous === undefined) return
-	equalizerBands.set(previous.bands)
-	equalizerPreamp.set(previous.preamp)
-	equalizerUndo.set(undefined)
+	Signal.batch(() => {
+		equalizerBands.set(previous.bands)
+		equalizerPreamp.set(previous.preamp)
+		equalizerUndo.set(undefined)
+	})
 }
 
 export function switchProfile(profile: TProfile) {
 	if (profile === equalizerProfile()) return
 	const stored = parkedSetting() ?? { bands: spreadBands(10), preamp: 0 }
-	parkedSetting.set(currentSetting())
-	equalizerProfile.set(profile)
-	equalizerBands.set(stored.bands.map(normalize))
-	equalizerPreamp.set(stored.preamp)
-	equalizerUndo.set(undefined)
-	equalizerChosenBand.set(0)
+	Signal.batch(() => {
+		parkedSetting.set(currentSetting())
+		equalizerProfile.set(profile)
+		equalizerBands.set(stored.bands.map(normalize))
+		equalizerPreamp.set(stored.preamp)
+		equalizerUndo.set(undefined)
+		equalizerChosenBand.set(0)
+	})
 }
 
 const selectedBand = () => equalizerBands()[equalizerSelected()]
@@ -142,6 +154,9 @@ export const selectedType = selectedField('type')
 export const selectedGain = selectedField('gain')
 export const selectedQuality = selectedField('quality')
 export const selectedWidth = selectedField('width')
+export const selectedFrequency = selectedField('frequency')
+
+export const bandCount = writable<number>(() => equalizerBands().length, (count) => setBandCount(count))
 
 export const selectedSlope = writable<string | undefined>(
 	() => String(selectedBand().slope),
