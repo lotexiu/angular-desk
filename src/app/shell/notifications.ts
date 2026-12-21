@@ -1,7 +1,7 @@
-import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core'
-import { fromReactive } from '@lotexiu/angular'
+import { ChangeDetectionStrategy, Component, computed, effect, input } from '@angular/core'
+import { fromReactive, track } from '@lotexiu/angular'
 import { Popover, Switch } from '@lotexiu/typescript'
-import { clearNotifications, dismissToast, doNotDisturb, notificationHistory, toasts } from '../../atlas/core/notifications'
+import { clearNotifications, dismissToast, doNotDisturb, markNotificationsRead, notificationHistory, toasts, unreadNotifications } from '../../atlas/core/notifications'
 import { panelPosition } from '../../atlas/core/panel'
 import type { TPanelPosition } from '../../atlas/core/panel'
 import { SwitchView } from '../ui/controls'
@@ -44,8 +44,8 @@ export class NotificationToastsView {
 		<lx-popover [control]="control()" triggerName="Notificações" triggerClass="btn notification-bell">
 			<span triggerLabel style="display: inline-flex; align-items: center">
 				<lx-icon [name]="silent() ? 'BellOff' : 'Bell'" />
-				@if (history().length > 0) {
-					<span class="badge">{{ history().length }}</span>
+				@if (unread() > 0) {
+					<span class="badge">{{ unread() }}</span>
 				}
 			</span>
 			<div class="notification-history">
@@ -72,10 +72,18 @@ export class NotificationToastsView {
 export class NotificationBellView {
 	readonly position = input.required<TPanelPosition>()
 	readonly history = fromReactive(notificationHistory)
+	readonly unread = fromReactive(unreadNotifications)
 	readonly silent = fromReactive(doNotDisturb)
 	readonly silence = new Switch({ value: doNotDisturb })
 	readonly control = computed(() => new Popover({ placement: PLACEMENTS[this.position()], offset: 10 }))
+	readonly open = track(this.control, (control) => control.value())
 	readonly clear = clearNotifications
+
+	constructor() {
+		effect(() => {
+			if (this.open() && this.history().length > 0) markNotificationsRead()
+		})
+	}
 
 	formatTime(time: Date): string {
 		return timeFormat.format(time)

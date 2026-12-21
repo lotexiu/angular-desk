@@ -1,4 +1,4 @@
-import { IdUtils, signal, Subscription } from '@lotexiu/typescript'
+import { computed, IdUtils, signal, Subscription } from '@lotexiu/typescript'
 import { isBoolean, persistedSignal } from './persisted'
 
 export type TNotification = { readonly id: string; readonly title: string; readonly body: string; readonly time: Date }
@@ -11,6 +11,18 @@ export const notificationHistory = signal<readonly TNotification[]>([])
 export const toasts = signal<readonly TNotification[]>([])
 export const doNotDisturb = persistedSignal('atlas.notifications.silent', false, isBoolean)
 export const notificationShown = new Subscription<TNotification>()
+
+const newestReadIdentifier = signal<string | undefined>(undefined)
+
+export const unreadNotifications = computed(() => {
+	const history = notificationHistory()
+	const readPosition = history.findIndex((notification) => notification.id === newestReadIdentifier())
+	return readPosition === -1 ? history.length : readPosition
+})
+
+export function markNotificationsRead(): void {
+	newestReadIdentifier.set(notificationHistory()[0]?.id)
+}
 
 export function notify(title: string, body: string): void {
 	const notification = { id: IdUtils.short(), title, body, time: new Date() }
@@ -27,6 +39,7 @@ export function dismissToast(id: string): void {
 }
 
 export function clearNotifications(): void {
+	newestReadIdentifier.set(undefined)
 	notificationHistory.set([])
 	toasts.set([])
 }
