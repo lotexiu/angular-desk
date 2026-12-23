@@ -6,6 +6,7 @@ import { cursorChoice } from '@lotexiu/atlas/core/panel'
 import { startMetrics } from '@lotexiu/atlas/core/metrics'
 import { installSounds } from '@lotexiu/atlas/core/sounds'
 import { followViewport } from '@lotexiu/atlas/core/viewport'
+import { installWindowKeys } from '@lotexiu/atlas/shell/window-keys'
 import { BackdropView } from './backdrop'
 import { ContextMenuHostView } from './context-menu-host'
 import { DesktopIconsView } from './desktop-icons'
@@ -13,8 +14,11 @@ import { LockScreenView } from './lock-screen'
 import { NotificationToastsView } from './notifications'
 import { PhysicsLayerView } from './physics-layer'
 import { ShortcutDialogView } from './shortcut-dialog'
+import { SnapPreviewView } from './snap-preview'
 import { TaskbarView } from './taskbar'
 import { WallpaperLayerView } from './wallpaper-layer'
+import { WindowOverviewView } from './window-overview'
+import { WindowSwitcherView } from './window-switcher'
 import { WindowView } from './window-view'
 
 const SHEEN_SELECTOR = '.window-sheen'
@@ -23,7 +27,7 @@ const SHEEN_STYLE = 'glass'
 
 @Component({
 	selector: 'lx-desktop',
-	imports: [BackdropView, WallpaperLayerView, DesktopIconsView, WindowView, TaskbarView, ShortcutDialogView, ContextMenuHostView, NotificationToastsView, LockScreenView, PhysicsLayerView],
+	imports: [BackdropView, WallpaperLayerView, DesktopIconsView, WindowView, TaskbarView, ShortcutDialogView, ContextMenuHostView, NotificationToastsView, LockScreenView, PhysicsLayerView, SnapPreviewView, WindowOverviewView, WindowSwitcherView],
 	changeDetection: ChangeDetectionStrategy.OnPush,
 	template: `
 		<div class="desk">
@@ -38,9 +42,12 @@ const SHEEN_STYLE = 'glass'
 			@for (managed of orderedWindows(); track managed.id) {
 				<lx-window [managed]="managed" />
 			}
+			<lx-snap-preview />
 			<lx-physics-layer />
 			<lx-taskbar />
 			<lx-shortcut-dialog />
+			<lx-window-overview />
+			<lx-window-switcher />
 			<lx-context-menu-host />
 			<lx-notification-toasts />
 			<lx-lock-screen />
@@ -61,6 +68,9 @@ export class DesktopView {
 		})
 		effect((onCleanup) => {
 			onCleanup(installSounds())
+		})
+		effect((onCleanup) => {
+			onCleanup(installWindowKeys())
 		})
 		effect((onCleanup) => {
 			const stops = [startMetrics(), followViewport()]

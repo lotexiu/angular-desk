@@ -11,7 +11,7 @@ import { bindLayer, bindOutsidePointer, LxPortal } from './bindings'
 	template: `
 		@if (open()) {
 			<div lxPortal class="scrim" [lxPart]="control()" partName="backdrop" (pointerdown)="dismissFromBackdrop($event)">
-				<div #panel class="card" tabindex="-1" style="width: 360px; background: var(--surface); box-shadow: var(--window-shadow-active, 0 10px 30px rgba(0, 0, 0, 0.4)); outline: none" [lxPart]="control()" partName="content" [lxKeys]="control()">
+				<div #panel class="card" tabindex="-1" [style.width]="width()" style="background: var(--surface); box-shadow: var(--window-shadow-active, 0 10px 30px rgba(0, 0, 0, 0.4)); outline: none" [lxPart]="control()" partName="content" [lxKeys]="control()">
 					<strong [lxPart]="control()" partName="title">{{ title() }}</strong>
 					@if (description()) {
 						<span class="muted small" [lxPart]="control()" partName="description">{{ description() }}</span>
@@ -26,6 +26,7 @@ export class DialogView {
 	readonly control = input.required<Dialog>()
 	readonly title = input.required<string>()
 	readonly description = input<string>()
+	readonly width = input('360px')
 	readonly open = track(this.control, (control) => control.value())
 	readonly panel = viewChild<ElementRef<HTMLElement>>('panel')
 

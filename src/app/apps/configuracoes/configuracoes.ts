@@ -6,6 +6,7 @@ import { CURSOR_CHOICES, cursorChoice, PANEL_ALIGNMENTS, PANEL_POSITIONS, PANEL_
 import { alignShortcuts, ICON_FLOWS, ICON_SIZE_KEYS, restoreDefaultShortcuts, shortcutFlow, shortcutIconSize, shortcutSnap } from '@lotexiu/atlas/core/shortcuts'
 import type { TIconFlow, TIconSize } from '@lotexiu/atlas/core/shortcuts'
 import { deskArea } from '@lotexiu/atlas/core/viewport'
+import { reopenWindows } from '@lotexiu/atlas/shell/session'
 import { soundsEnabled } from '@lotexiu/atlas/core/sounds'
 import { RadioGroupView, SliderView, SwitchView } from '../../ui/controls'
 import { IconView } from '../../ui/icon'
@@ -85,6 +86,8 @@ export class SettingView {
 			</div>
 			<div class="card">
 				<h3>Sessão</h3>
+				<lx-setting label="Reabrir janelas"><lx-switch [control]="reopen" label="Reabrir as janelas ao voltar" /></lx-setting>
+				<p class="muted small">Guarda posição, tamanho e área das janelas; o conteúdo delas não.</p>
 				<div class="row">
 					<button type="button" class="btn" (click)="lock()"><lx-icon name="Lock" /> Bloquear tela</button>
 					<button type="button" class="btn" (click)="restoreShortcuts()">Restaurar atalhos padrão</button>
@@ -108,6 +111,7 @@ export class SettingsLabView {
 	readonly silence = new Switch({ value: doNotDisturb })
 	readonly iconSize = new RadioGroup<string, string>({ items: ICON_SIZE_KEYS, label: labelOf, value: writable<string | undefined>(() => shortcutIconSize(), (value) => shortcutIconSize.set(value as TIconSize)) })
 	readonly iconFlow = new RadioGroup<string, string>({ items: ICON_FLOWS, label: labelOf, value: writable<string | undefined>(() => shortcutFlow(), (value) => shortcutFlow.set(value as TIconFlow)) })
+	readonly reopen = new Switch({ value: reopenWindows })
 	readonly snap = new Switch({ value: shortcutSnap })
 
 	alignNow(): void {

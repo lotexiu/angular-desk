@@ -1,10 +1,11 @@
-import { ChangeDetectionStrategy, Component, computed, effect, input, signal } from '@angular/core'
+import { ChangeDetectionStrategy, Component, computed, effect, ElementRef, inject, input, signal } from '@angular/core'
 import { fromReactive } from '@lotexiu/angular'
 import { LinearScale, PathBuilder, ScaleUtils, Series, Spring, ValueNoise } from '@lotexiu/typescript'
 import type { TPoint } from '@lotexiu/typescript'
 import { RADAR_AXIS_NAMES } from '@lotexiu/atlas/ui/charts/datasets'
 import type { TPoint2D, TSeriesData } from '@lotexiu/atlas/ui/charts/datasets'
 import { SERIES_COLORS, WEEKDAY_LABELS } from '@lotexiu/atlas/ui/charts/palette'
+import { whileElementVisible } from '@lotexiu/atlas/ui/while-visible'
 import { LxSize } from '../bindings'
 import { ChartLegendView, ChartTooltipView } from './chart-parts'
 import { createIntro } from './intro'
@@ -268,16 +269,19 @@ export class RealtimeChartView {
 	readonly noise = new ValueNoise(11)
 	readonly values = fromReactive(this.series.values)
 	readonly summary = fromReactive(this.series.summary)
+	readonly #element = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement
 	#step = 0
 
 	constructor() {
 		effect((onCleanup) => {
 			if (!this.running()) return
-			const handle = window.setInterval(() => {
-				this.#step += 1
-				this.series.push(40 + this.noise.fractal(this.#step * 0.08, 0.5, { octaves: 3 }) * 50)
-			}, SAMPLE_INTERVAL)
-			onCleanup(() => window.clearInterval(handle))
+			onCleanup(whileElementVisible(this.#element, () => {
+				const handle = window.setInterval(() => {
+					this.#step += 1
+					this.series.push(40 + this.noise.fractal(this.#step * 0.08, 0.5, { octaves: 3 }) * 50)
+				}, SAMPLE_INTERVAL)
+				return () => window.clearInterval(handle)
+			}))
 		})
 	}
 }

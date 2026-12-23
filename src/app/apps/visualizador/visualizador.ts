@@ -1,11 +1,12 @@
-import { afterNextRender, ChangeDetectionStrategy, Component, computed, effect, ElementRef, input, signal, viewChild } from '@angular/core'
+import { afterNextRender, ChangeDetectionStrategy, Component, computed, DestroyRef, effect, ElementRef, inject, input, signal, viewChild } from '@angular/core'
 import { LxKeys, LxPart, fromReactive, track } from '@lotexiu/angular'
 import { PanZoom, Random, Slider } from '@lotexiu/typescript'
 import { MAP_HEIGHT, MAP_WIDTH, drawTerrain } from '@lotexiu/atlas/apps/visualizador/terrain'
 import { LxPanZoom } from '../../ui/bindings'
 import { SliderView } from '../../ui/controls'
 import { IconView } from '../../ui/icon'
-import { generateTerrain } from '@lotexiu/atlas/apps/visualizador/terrain-client'
+import { createTerrainRequester } from '@lotexiu/atlas/apps/visualizador/terrain-client'
+import { whenElementFirstVisible } from '@lotexiu/atlas/ui/while-visible'
 
 const PLACE_NAMES = ['Aurora', 'Brisa', 'Cânion', 'Delta', 'Eclipse', 'Faro', 'Geleira', 'Horizonte', 'Ilhota', 'Jardim', 'Karst', 'Lago', 'Mirante', 'Névoa', 'Oásis', 'Pico']
 const PLACE_COUNT = 16
@@ -124,6 +125,7 @@ export class ViewerLabView {
 	readonly mapHeight = MAP_HEIGHT
 	readonly view = new PanZoom({ minimumScale: 0.2, maximumScale: 8 })
 	readonly seed = new Slider({ min: 1, max: 30, step: 1, value: 5 })
+	readonly requestTerrain = createTerrainRequester()
 	readonly seedValue = fromReactive(this.seed.value)
 	readonly transform = fromReactive(this.view.value)
 	readonly viewport = fromReactive(this.view.viewportSize)
@@ -142,7 +144,7 @@ export class ViewerLabView {
 			const seed = this.seedValue()
 			let discarded = false
 			const timer = setTimeout(async () => {
-				const pixels = await generateTerrain(seed)
+				const pixels = await this.requestTerrain(seed)
 				if (discarded || pixels === null) return
 				const canvas = this.terrain().nativeElement
 				drawTerrain(canvas, pixels)
@@ -153,8 +155,9 @@ export class ViewerLabView {
 				clearTimeout(timer)
 			})
 		})
+		const destroyed = inject(DestroyRef)
 		afterNextRender(() => {
-			requestAnimationFrame(() => this.fitMap())
+			destroyed.onDestroy(whenElementFirstVisible(this.viewportElement().nativeElement, () => this.fitMap()))
 		})
 	}
 

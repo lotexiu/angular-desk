@@ -3,7 +3,8 @@ import { fromReactive, track } from '@lotexiu/angular'
 import { Popover, StringUtils } from '@lotexiu/typescript'
 import { APP_BY_ID, appList } from '@lotexiu/atlas/apps/registry'
 import { openContextMenu } from '@lotexiu/atlas/core/context-menu'
-import { openApp } from '@lotexiu/atlas/core/desk'
+import { openAnotherWindow, openApp } from '@lotexiu/atlas/core/desk'
+import { anotherWindowActions } from '@lotexiu/atlas/shell/actions'
 import { lockScreen } from '@lotexiu/atlas/core/lock'
 import type { TPanelPosition } from '@lotexiu/atlas/core/panel'
 import { addShortcut } from '@lotexiu/atlas/core/shortcuts'
@@ -98,6 +99,7 @@ export class StartMenuView {
 	openItemMenu(event: MouseEvent, app: TAppDefinition): void {
 		openContextMenu(event, [
 			{ label: 'Abrir', run: () => this.launch(app) },
+			...anotherWindowActions(app, () => { this.control().hide(); openAnotherWindow(app) }),
 			{ label: 'Adicionar à área de trabalho', run: () => addShortcut({ appId: app.id, label: app.title }, deskArea()) },
 		])
 	}

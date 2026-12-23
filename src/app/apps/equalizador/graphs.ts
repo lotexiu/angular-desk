@@ -13,6 +13,7 @@ import { FILTER_EXAMPLES, RECIPES } from '@lotexiu/atlas/apps/equalizador/preset
 import type { TRecipe } from '@lotexiu/atlas/apps/equalizador/presets'
 import { addBand, equalizerBands, equalizerChosenBand, equalizerComparison, equalizerEnabled, equalizerPreamp, equalizerSelected, formatFrequency, measurementCurve, originalShown, removeBand, selectBand, selectedLineShown, targetCurve, updateBand } from '@lotexiu/atlas/apps/equalizador/state'
 import type { TBand } from '@lotexiu/atlas/apps/equalizador/types'
+import { whileElementVisible } from '@lotexiu/atlas/ui/while-visible'
 import { LxSize } from '../../ui/bindings'
 
 const LEVELS: readonly [number, number] = [-100, -10]
@@ -87,8 +88,10 @@ export class SpectrumView {
 				draw(analysers.after, style.getPropertyValue('--accent'), true)
 				draw(analysers.before, style.getPropertyValue('--muted'), false)
 			}
-			frame = requestAnimationFrame(paint)
-			onCleanup(() => cancelAnimationFrame(frame))
+			onCleanup(whileElementVisible(surface, () => {
+				frame = requestAnimationFrame(paint)
+				return () => cancelAnimationFrame(frame)
+			}))
 		})
 	}
 }

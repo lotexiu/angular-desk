@@ -4,7 +4,8 @@ import { fromReactive, LxPart, track } from '@lotexiu/angular'
 import { GestureUtils } from '@lotexiu/dom'
 import type { TManagedWindow, TResizeDirection } from '@lotexiu/typescript'
 import { openHelpTopic } from '@lotexiu/atlas/apps/help/state'
-import { currentWorkspace, desk, workspaceOf } from '@lotexiu/atlas/core/desk'
+import { desk, windowDesk } from '@lotexiu/atlas/core/desk'
+import { connectWindowElement } from '@lotexiu/atlas/shell/window-element'
 import { observeWindowUpdates } from '@lotexiu/atlas/core/window-updates'
 import { liveBlurLimit } from '@lotexiu/atlas/core/quality'
 import type { TAppWindowData } from '@lotexiu/atlas/core/types'
@@ -89,10 +90,10 @@ export class WindowView {
 	readonly rectangle = track(this.managed, (managed) => managed.frame.frame())
 	readonly state = track(this.managed, (managed) => managed.frame.state())
 	readonly maximized = computed(() => this.state() === 'maximized')
-	readonly active = track(this.managed, (managed) => desk.active()?.id === managed.id)
+	readonly active = track(this.managed, (managed) => windowDesk.active()?.id === managed.id)
 	readonly layer = track(this.managed, (managed) => desk.layerOf(managed.id))
-	readonly windowsAbove = track(this.managed, (managed) => desk.windows().filter((other) => other.id !== managed.id && other.frame.state() !== 'minimized' && workspaceOf(other.id) === currentWorkspace() && desk.layerOf(other.id) > desk.layerOf(managed.id)).length)
-	readonly away = track(this.managed, (managed) => workspaceOf(managed.id) !== currentWorkspace())
+	readonly windowsAbove = track(this.managed, (managed) => windowDesk.visibleHere().filter((other) => desk.layerOf(other.id) > desk.layerOf(managed.id)).length)
+	readonly away = track(this.managed, (managed) => windowDesk.workspaceOf(managed.id) !== windowDesk.workspace())
 	readonly liveLimit = fromReactive(liveBlurLimit)
 	readonly live = computed(() => this.windowsAbove() < this.liveLimit())
 	readonly info = fromReactive(deskTheme.components)
@@ -111,6 +112,7 @@ export class WindowView {
 			const section = this.section()
 			if (section === undefined) return
 			onCleanup(GestureUtils.windowFrame(section.nativeElement, this.managed().frame))
+			onCleanup(connectWindowElement(section.nativeElement, this.managed()))
 		})
 		afterRenderEffect((onCleanup) => {
 			const body = this.body()

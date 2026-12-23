@@ -2,35 +2,22 @@ import { ChangeDetectionStrategy, Component, computed, input } from '@angular/co
 import { fromReactive, track } from '@lotexiu/angular'
 import { RadioGroup } from '@lotexiu/typescript'
 import type { TManagedWindow } from '@lotexiu/typescript'
-import { APP_BY_ID } from '@lotexiu/atlas/apps/registry'
 import { openContextMenu } from '@lotexiu/atlas/core/context-menu'
-import { currentWorkspace, desk, moveToWorkspace, openApp, windowWorkspaces, windowsHere, workspaceOf, WORKSPACES } from '@lotexiu/atlas/core/desk'
+import { windowDesk, WORKSPACES } from '@lotexiu/atlas/core/desk'
 import { framesPerSecond } from '@lotexiu/atlas/core/metrics'
 import { liveBlurLimit } from '@lotexiu/atlas/core/quality'
 import { PANEL_FLOAT_MARGIN, panelAlignment, panelAutoHide, panelFitContent, panelFloating, panelFrameRate, panelLabels, panelPosition, panelSize, panelThickness } from '@lotexiu/atlas/core/panel'
 import type { TPanelPosition } from '@lotexiu/atlas/core/panel'
 import type { TAppWindowData } from '@lotexiu/atlas/core/types'
 import { cycleEffect, EFFECT_CHOICE_BY_ID, mouseEffect } from '@lotexiu/atlas/effects/registry'
+import { openAppById, panelActions, windowActions } from '@lotexiu/atlas/shell/actions'
+import { overviewDialog } from '@lotexiu/atlas/shell/overview'
 import { deskTheme } from '@lotexiu/atlas/themes/engine'
 import { RadioGroupView } from '../ui/controls'
 import { IconView } from '../ui/icon'
 import { ClockPopupView } from './clock-popup'
 import { NotificationBellView } from './notifications'
 import { StartMenuView } from './start-menu'
-
-function openById(appId: string): void {
-	const app = APP_BY_ID.get(appId)
-	if (app !== undefined) openApp(app)
-}
-
-function showDesktop(): void {
-	const windows = windowsHere()
-	const anyVisible = windows.some((managed) => managed.frame.state() !== 'minimized')
-	for (const managed of windows) {
-		if (anyVisible) managed.frame.minimize()
-		else managed.frame.restore()
-	}
-}
 
 @Component({
 	selector: 'lx-task-button',
@@ -60,17 +47,11 @@ export class TaskButtonView {
 	readonly state = track(this.managed, (managed) => managed.frame.state())
 
 	toggle(): void {
-		desk.toggle(this.managed().id)
+		windowDesk.toggle(this.managed().id)
 	}
 
 	openMenu(event: MouseEvent): void {
-		const managed = this.managed()
-		openContextMenu(event, [
-			{ label: 'Minimizar', run: () => managed.frame.minimize() },
-			{ label: 'Maximizar / restaurar', run: () => { desk.focus(managed.id); managed.frame.toggleMaximize() } },
-			...WORKSPACES.filter((workspace) => workspace !== workspaceOf(managed.id)).map((workspace) => ({ label: `Mover para a área ${workspace}`, run: () => moveToWorkspace(managed.id, workspace) })),
-			{ label: 'Fechar', run: () => desk.close(managed.id) },
-		])
+		openContextMenu(event, windowActions(this.managed()))
 	}
 }
 
@@ -118,6 +99,7 @@ export class FrameRateView {
 					@if (showFrameRate()) {
 						<lx-frame-rate />
 					}
+					<button type="button" class="btn" data-icon aria-label="Visão geral das janelas" title="Visão geral das janelas (Alt + W)" (click)="overview.show()"><lx-icon name="GalleryVerticalEnd" /></button>
 					<button type="button" class="btn" data-icon aria-label="Trocar efeito do mouse" [attr.title]="effectTitle()" [attr.data-kind]="effect() === 'none' ? null : 'primary'" (click)="cycleEffect()"><lx-icon name="Sparkles" /></button>
 					<button type="button" class="btn" data-icon aria-label="Abrir temas" title="Temas" (click)="openThemes()"><lx-icon name="Palette" /></button>
 					<button type="button" class="btn" data-icon [attr.aria-label]="mode() === 'dark' ? 'Usar modo claro' : 'Usar modo escuro'" title="Claro / escuro" (click)="toggleMode()"><lx-icon [name]="mode() === 'dark' ? 'Sun' : 'Moon'" /></button>
@@ -131,10 +113,10 @@ export class FrameRateView {
 })
 export class TaskbarView {
 	readonly cycleEffect = cycleEffect
-	readonly showDesktop = showDesktop
+	readonly overview = overviewDialog
 	readonly panelMargin = PANEL_FLOAT_MARGIN
-	readonly windows = fromReactive(desk.windows)
-	readonly active = fromReactive(desk.active)
+	readonly windows = fromReactive(windowDesk.here)
+	readonly active = fromReactive(windowDesk.active)
 	readonly mode = fromReactive(deskTheme.mode)
 	readonly effect = fromReactive(mouseEffect)
 	readonly position = computed(() => this.rawPosition() as TPanelPosition)
@@ -147,16 +129,18 @@ export class TaskbarView {
 	readonly labels = fromReactive(panelLabels)
 	readonly showFrameRate = fromReactive(panelFrameRate)
 	readonly liveLimit = fromReactive(liveBlurLimit)
-	readonly workspace = fromReactive(currentWorkspace)
-	readonly assignments = fromReactive(windowWorkspaces)
-	readonly pager = new RadioGroup<string, string>({ items: WORKSPACES, label: (key) => key, value: currentWorkspace })
+	readonly pager = new RadioGroup<string, string>({ items: WORKSPACES, label: (key) => key, value: windowDesk.workspace })
 	readonly vertical = computed(() => this.position() === 'left' || this.position() === 'right')
 	readonly thickness = computed(() => panelThickness(this.position(), this.size()))
-	readonly visibleWindows = computed(() => this.windows().filter((managed) => (this.assignments().get(managed.id) ?? WORKSPACES[0]) === this.workspace()).sort((left, right) => left.id.localeCompare(right.id)))
+	readonly visibleWindows = computed(() => [...this.windows()].sort((left, right) => left.id.localeCompare(right.id)))
 	readonly effectTitle = computed(() => `Efeito do mouse: ${EFFECT_CHOICE_BY_ID.get(this.effect())?.label ?? 'nenhum'}`)
 
+	showDesktop(): void {
+		windowDesk.toggleDesktop()
+	}
+
 	openThemes(): void {
-		openById('temas')
+		openAppById('temas')
 	}
 
 	toggleMode(): void {
@@ -164,14 +148,7 @@ export class TaskbarView {
 	}
 
 	openPanelMenu(event: MouseEvent): void {
-		openContextMenu(event, [
-			{ label: 'Configurar painel…', run: () => openById('configuracoes') },
-			{ label: 'Mostrar a área de trabalho', run: showDesktop },
-			{ label: this.floating() ? 'Encostar na borda' : 'Deixar flutuante', run: () => panelFloating.set(!this.floating()) },
-			{ label: this.alignment() === 'center' ? 'Alinhar ao início' : 'Centralizar', run: () => panelAlignment.set(this.alignment() === 'center' ? 'start' : 'center') },
-			{ label: this.autoHide() ? 'Sempre visível' : 'Ocultar automaticamente', run: () => panelAutoHide.set(!this.autoHide()) },
-			{ label: 'Monitor de recursos', run: () => openById('monitor') },
-		])
+		openContextMenu(event, panelActions())
 	}
 }
 

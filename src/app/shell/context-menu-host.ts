@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, effect, ElementRef, input, signal, viewChild } from '@angular/core'
+import { afterRenderEffect, ChangeDetectionStrategy, Component, computed, effect, ElementRef, input, signal, viewChild } from '@angular/core'
 import { fromReactive, LxKeys, LxPart, track } from '@lotexiu/angular'
 import { Menu } from '@lotexiu/typescript'
 import { closeContextMenu, contextMenu } from '@lotexiu/atlas/core/context-menu'
@@ -42,7 +42,7 @@ export class OpenContextMenuView {
 				if (!open && contextMenu() === this.state()) closeContextMenu()
 			}))
 		})
-		effect(() => {
+		afterRenderEffect(() => {
 			const element = this.root()?.nativeElement
 			const state = this.state()
 			if (!this.open() || element === undefined) return

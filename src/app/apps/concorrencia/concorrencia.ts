@@ -1,6 +1,7 @@
-import { ChangeDetectionStrategy, Component, computed, DestroyRef, effect, inject, input } from '@angular/core'
+import { ChangeDetectionStrategy, Component, computed, DestroyRef, effect, ElementRef, inject, input } from '@angular/core'
 import { fromReactive } from '@lotexiu/angular'
 import { Random, Slider, ticker } from '@lotexiu/typescript'
+import { whileElementVisible } from '@lotexiu/atlas/ui/while-visible'
 import { PRIORITY_LABELS, Scheduler } from '@lotexiu/atlas/apps/concorrencia/scheduler'
 import type { TTask, TTaskPriority } from '@lotexiu/atlas/apps/concorrencia/scheduler'
 import { SliderView } from '../../ui/controls'
@@ -97,9 +98,12 @@ export class ConcurrencyLabView {
 
 	constructor() {
 		effect(() => this.scheduler.setPermits(this.permits()))
-		this.refresh.start()
+		const stop = whileElementVisible(inject<ElementRef<HTMLElement>>(ElementRef).nativeElement, () => {
+			this.refresh.start()
+			return this.refresh.stop
+		})
 		inject(DestroyRef).onDestroy(() => {
-			this.refresh.stop()
+			stop()
 			this.scheduler.dispose()
 		})
 	}
