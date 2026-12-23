@@ -1,12 +1,10 @@
 import { afterRenderEffect, ChangeDetectionStrategy, Component, computed, effect, ElementRef, input, signal, viewChild } from '@angular/core'
 import { fromReactive, LxKeys, LxPart, track } from '@lotexiu/angular'
 import { Menu } from '@lotexiu/typescript'
-import { closeContextMenu, contextMenu } from '@lotexiu/atlas/core/context-menu'
+import { closeContextMenu, contextMenu, contextMenuPosition } from '@lotexiu/atlas/core/context-menu'
 import type { TContextMenuState } from '@lotexiu/atlas/core/context-menu'
 import { bindLayer, bindOutsidePointer } from '../ui/bindings'
 import { MenuEntryView } from '../ui/navigation-controls'
-
-const EDGE_GAP = 8
 
 @Component({
 	selector: 'lx-open-context-menu',
@@ -46,8 +44,7 @@ export class OpenContextMenuView {
 			const element = this.root()?.nativeElement
 			const state = this.state()
 			if (!this.open() || element === undefined) return
-			const bounds = element.getBoundingClientRect()
-			this.position.set({ x: Math.max(EDGE_GAP, Math.min(state.x, window.innerWidth - bounds.width - EDGE_GAP)), y: Math.max(EDGE_GAP, Math.min(state.y, window.innerHeight - bounds.height - EDGE_GAP)) })
+			this.position.set(contextMenuPosition(state, element.getBoundingClientRect()))
 			element.focus()
 		})
 		bindOutsidePointer(() => [this.root()?.nativeElement], () => this.control().interactOutside(), signal(true))

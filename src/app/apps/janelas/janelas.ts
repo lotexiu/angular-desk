@@ -47,7 +47,7 @@ export class SampleWindowView {}
 })
 export class WindowRowView {
 	readonly managed = input.required<TManagedWindow<TAppWindowData>>()
-	readonly rectangle = track(this.managed, (managed) => managed.frame.value())
+	readonly rectangle = track(this.managed, (managed) => managed.frame.frame())
 	readonly state = track(this.managed, (managed) => managed.frame.state())
 	readonly gesture = track(this.managed, (managed) => managed.frame.gesture())
 	readonly layer = track(this.managed, (managed) => desk.layerOf(managed.id))

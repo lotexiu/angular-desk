@@ -8,8 +8,8 @@ import { PieChartView } from '../../ui/charts/pie-chart'
 import { SeriesChartView } from '../../ui/charts/series-chart'
 import { RadioGroupView, SliderView, SwitchView } from '../../ui/controls'
 import { IconView } from '../../ui/icon'
-import { CHARTS } from './catalog'
-import type { TChartEntry } from './catalog'
+import { CHARTS } from '@lotexiu/atlas/apps/graficos/catalog'
+import type { TChartEntry } from '@lotexiu/atlas/apps/graficos/catalog'
 
 const GAUGE_LABELS: Readonly<Record<string, { offset: number; label: string }>> = { cpu: { offset: 11, label: 'Processador' }, memory: { offset: 47, label: 'Memória' }, disk: { offset: 83, label: 'Disco' } }
 
