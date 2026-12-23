@@ -1,10 +1,10 @@
 import { ChangeDetectionStrategy, Component, computed, signal } from '@angular/core'
 import { fromReactive } from '@lotexiu/angular'
 import { StringUtils } from '@lotexiu/typescript'
-import { currentHelpTopic } from '../../../atlas/apps/help/state'
-import { HELP_BY_ID, HELP_TOPICS } from '../../../atlas/apps/help/topics'
-import { APP_BY_ID } from '../../../atlas/apps/registry'
-import { openApp } from '../../../atlas/core/desk'
+import { currentHelpTopic } from '@lotexiu/atlas/apps/help/state'
+import { HELP_BY_ID, HELP_TOPICS } from '../../framework'
+import { APP_BY_ID } from '@lotexiu/atlas/apps/registry'
+import { openApp } from '@lotexiu/atlas/core/desk'
 import { IconView } from '../../ui/icon'
 
 @Component({

@@ -1,8 +1,8 @@
 import { ChangeDetectionStrategy, Component, computed, input, signal } from '@angular/core'
 import { track } from '@lotexiu/angular'
 import { TextField } from '@lotexiu/typescript'
-import { MASK_SPECS } from '../../../atlas/apps/mascaras/specs'
-import type { TMaskSpec } from '../../../atlas/apps/mascaras/specs'
+import { MASK_SPECS } from '@lotexiu/atlas/apps/mascaras/specs'
+import type { TMaskSpec } from '@lotexiu/atlas/apps/mascaras/specs'
 import { TextFieldView } from '../../ui/controls'
 import { PageHeaderView } from '../../ui/page-header'
 

@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, input, output } from '@angular/core'
-import { SERIES_COLORS } from '../../../atlas/ui/charts/palette'
+import { SERIES_COLORS } from '@lotexiu/atlas/ui/charts/palette'
 
 @Component({
 	selector: 'lx-chart-legend',

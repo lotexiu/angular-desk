@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, effect, ElementRef, viewChild } from '@angular/core'
 import { fromReactive } from '@lotexiu/angular'
-import { wallpaper, wallpaperBlur, wallpaperDim, wallpaperFit } from '../../atlas/core/wallpaper'
-import { deskTheme } from '../../atlas/themes/engine'
+import { wallpaper, wallpaperBlur, wallpaperDim, wallpaperFit } from '@lotexiu/atlas/core/wallpaper'
+import { deskTheme } from '@lotexiu/atlas/themes/engine'
 
 @Component({
 	selector: 'lx-wallpaper-layer',

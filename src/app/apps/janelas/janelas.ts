@@ -1,8 +1,8 @@
 import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core'
 import { fromReactive, track } from '@lotexiu/angular'
 import type { TManagedWindow } from '@lotexiu/typescript'
-import { desk, openApp } from '../../../atlas/core/desk'
-import type { TAppDefinition, TAppWindowData } from '../../../atlas/core/types'
+import { desk, openApp } from '@lotexiu/atlas/core/desk'
+import type { TAppDefinition, TAppWindowData } from '@lotexiu/atlas/core/types'
 import { APP_COMPONENTS } from '../app-components'
 
 const CODE = `const desk = new WindowManager({ bounds: deskArea })

@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, signal } from '@angular/core'
 import { PlainDate } from '@lotexiu/typescript'
 import type { TIsoWeekday } from '@lotexiu/typescript'
-import { WEEKDAY_NAMES } from '../../../atlas/ui/weekday-names'
+import { WEEKDAY_NAMES } from '@lotexiu/atlas/ui/weekday-names'
 import { MonthGridView } from '../../ui/month-grid'
 import type { TMonthChoice } from '../../ui/month-grid'
 import { PageHeaderView } from '../../ui/page-header'

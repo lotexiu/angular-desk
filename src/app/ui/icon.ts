@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core'
 import { DomSanitizer } from '@angular/platform-browser'
-import { iconMarkup } from '../../atlas/ui/icons'
+import { iconMarkup } from '@lotexiu/atlas/ui/icons'
 
 @Component({
 	selector: 'lx-icon',

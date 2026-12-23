@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed } from '@angular/core'
 import { fromReactive } from '@lotexiu/angular'
-import { LENS_ID } from '../../atlas/effects/info'
-import { EFFECT_BY_ID, mouseEffect } from '../../atlas/effects/registry'
+import { LENS_ID } from '@lotexiu/atlas/effects/info'
+import { EFFECT_BY_ID, mouseEffect } from '@lotexiu/atlas/effects/registry'
 import { CanvasLayerView } from './canvas-layer'
 import { LensLayerView } from './lens-layer'
 

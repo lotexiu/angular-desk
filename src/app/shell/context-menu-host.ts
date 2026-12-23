@@ -1,8 +1,8 @@
 import { ChangeDetectionStrategy, Component, computed, effect, ElementRef, input, signal, viewChild } from '@angular/core'
 import { fromReactive, LxKeys, LxPart, track } from '@lotexiu/angular'
 import { Menu } from '@lotexiu/typescript'
-import { closeContextMenu, contextMenu } from '../../atlas/core/context-menu'
-import type { TContextMenuState } from '../../atlas/core/context-menu'
+import { closeContextMenu, contextMenu } from '@lotexiu/atlas/core/context-menu'
+import type { TContextMenuState } from '@lotexiu/atlas/core/context-menu'
 import { bindLayer, bindOutsidePointer } from '../ui/bindings'
 import { MenuEntryView } from '../ui/navigation-controls'
 

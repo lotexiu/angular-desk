@@ -1,8 +1,8 @@
 import { ApplicationConfig, provideAppInitializer, provideBrowserGlobalErrorListeners } from '@angular/core'
-import { CATALOG_ORDER, registerCatalog } from '../atlas/apps/catalog'
-import { registerUserApps } from './apps/criador/user-apps'
-import { initWallpaper } from '../atlas/core/wallpaper'
-import { initThemeEngine } from '../atlas/themes/engine'
+import { CATALOG_ORDER, registerCatalog } from '@lotexiu/atlas/apps/catalog'
+import { registerUserApps } from '@lotexiu/atlas/apps/criador/user-apps'
+import { initWallpaper } from '@lotexiu/atlas/core/wallpaper'
+import { initThemeEngine } from '@lotexiu/atlas/themes/engine'
 
 export const appConfig: ApplicationConfig = {
 	providers: [

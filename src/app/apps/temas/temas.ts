@@ -1,14 +1,16 @@
-import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core'
+import { ChangeDetectionStrategy, Component, computed, DestroyRef, inject, input } from '@angular/core'
 import { fromReactive } from '@lotexiu/angular'
 import { ColorUtils, Form, Slider, Switch, Theme, writable } from '@lotexiu/typescript'
 import type { TColor, ThemeStyle } from '@lotexiu/typescript'
-import { APP_BY_ID } from '../../../atlas/apps/registry'
-import { openApp } from '../../../atlas/core/desk'
-import { chooseEffect, EFFECT_CHOICES, mouseEffect, NO_EFFECT } from '../../../atlas/effects/registry'
-import { chooseAccent, deskTheme, selectStyle, styleInfos } from '../../../atlas/themes/engine'
-import { DESK_STYLES } from '../../../atlas/themes/styles/definitions'
+import { APP_BY_ID } from '@lotexiu/atlas/apps/registry'
+import { openApp } from '@lotexiu/atlas/core/desk'
+import { chooseEffect, EFFECT_CHOICES, mouseEffect, NO_EFFECT } from '@lotexiu/atlas/effects/registry'
+import { chooseAccent, deskTheme, selectStyle, styleInfos } from '@lotexiu/atlas/themes/engine'
+import { DESK_STYLES } from '@lotexiu/atlas/themes/styles/definitions'
 import { FormControlView, SliderView, SwitchView } from '../../ui/controls'
 import { IconView } from '../../ui/icon'
+import { INITIAL_PREVIEW_COUNT, PREVIEW_HEIGHT } from '@lotexiu/atlas/apps/temas/preview'
+import { createProgressiveCount } from '@lotexiu/atlas/ui/progressive-count'
 
 const SWATCHES = ['#7c5cff', '#3b82f6', '#1fb5d6', '#27d65a', '#9bbc0f', '#f5b82e', '#ff5a36', '#f06292', '#ff2bd6', '#a1a1aa']
 
@@ -117,7 +119,7 @@ export class StylePreviewView {
 	readonly containerStyle = computed(() => {
 		const tokens = this.tokens()
 		const variables = Object.entries(tokens).map(([name, value]) => `--${name}: ${value}`).join('; ')
-		return `${variables}; position: relative; height: 120px; overflow: hidden; background: ${tokens['bg']}; border-radius: var(--radius); font-family: ${tokens['font']}; pointer-events: none`
+		return `${variables}; position: relative; height: ${PREVIEW_HEIGHT}px; overflow: hidden; background: ${tokens['bg']}; border-radius: var(--radius); font-family: ${tokens['font']}; pointer-events: none`
 	})
 }
 
@@ -154,9 +156,13 @@ export class AdjustmentsFormView {
 		<div class="page">
 			<div><h1>Temas</h1><p class="muted">Cada estilo é um <span class="mono">ThemeStyle</span>: paletas, papéis de cor com contraste exigido, ajustes e tokens. A lib gera as variáveis CSS; o resto é CSS comum.</p></div>
 			<div class="grid" style="grid-template-columns: repeat(auto-fill, minmax(200px, 1fr))">
-				@for (info of infos; track info.id) {
+				@for (info of infos; track info.id; let position = $index) {
 					<article class="card" [style.border-color]="info.id === style().name ? 'var(--accent)' : null">
-						<lx-style-preview [style]="styleFor(info.id)" />
+						@if (position < mountedPreviews()) {
+							<lx-style-preview [style]="styleFor(info.id)" />
+						} @else {
+							<div [style.height.px]="previewHeight" aria-hidden="true"></div>
+						}
 						<div class="row"><h2 class="grow">{{ info.label }}</h2>@if (info.id === style().name) {<span class="badge" data-tone="success">em uso</span>}</div>
 						<p class="muted small">{{ info.description }}</p>
 						<p class="small"><span class="muted">Inspiração:</span> {{ info.inspiration }}</p>
@@ -196,6 +202,9 @@ export class AdjustmentsFormView {
 })
 export class ThemesView {
 	readonly infos = styleInfos
+	readonly previewHeight = PREVIEW_HEIGHT
+	readonly previews = createProgressiveCount(styleInfos.length, INITIAL_PREVIEW_COUNT)
+	readonly mountedPreviews = fromReactive(this.previews.count)
 	readonly style = fromReactive(deskTheme.style)
 	readonly checks = fromReactive(deskTheme.checks)
 	readonly darkMode = new Switch({ value: writable(() => deskTheme.mode() === 'dark', (dark) => deskTheme.mode.set(dark ? 'dark' : 'light')) })
@@ -205,6 +214,10 @@ export class ThemesView {
 		return failing.length === 0 ? 'Todos os pares de cores atingem o contraste pedido pelo estilo.' : `${failing.length} par(es) abaixo do contraste pedido.`
 	})
 	readonly styleFor = styleFor
+
+	constructor() {
+		inject(DestroyRef).onDestroy(this.previews.start())
+	}
 
 	use(identifier: string): void {
 		selectStyle(identifier)

@@ -1,10 +1,10 @@
 import { ChangeDetectionStrategy, Component, computed, effect, ElementRef, viewChild } from '@angular/core'
 import { fromReactive } from '@lotexiu/angular'
 import { LxHtml } from '../ui/bindings'
-import { backdropOf, followParallax } from '../../atlas/themes/backdrops'
-import type { TCanvasBackdrop, TMarkupBackdrop } from '../../atlas/themes/backdrops'
-import { deskTheme } from '../../atlas/themes/engine'
-import type { TStyleInfo } from '../../atlas/themes/types'
+import { backdropOf, followParallax } from '@lotexiu/atlas/themes/backdrops'
+import type { TCanvasBackdrop, TMarkupBackdrop } from '@lotexiu/atlas/themes/backdrops'
+import { deskTheme } from '@lotexiu/atlas/themes/engine'
+import type { TStyleInfo } from '@lotexiu/atlas/themes/types'
 import { CanvasLayerView } from './canvas-layer'
 
 @Component({

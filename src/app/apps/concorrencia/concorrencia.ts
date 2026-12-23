@@ -1,8 +1,8 @@
 import { ChangeDetectionStrategy, Component, computed, DestroyRef, effect, inject, input } from '@angular/core'
 import { fromReactive } from '@lotexiu/angular'
 import { Random, Slider, ticker } from '@lotexiu/typescript'
-import { PRIORITY_LABELS, Scheduler } from '../../../atlas/apps/concorrencia/scheduler'
-import type { TTask, TTaskPriority } from '../../../atlas/apps/concorrencia/scheduler'
+import { PRIORITY_LABELS, Scheduler } from '@lotexiu/atlas/apps/concorrencia/scheduler'
+import type { TTask, TTaskPriority } from '@lotexiu/atlas/apps/concorrencia/scheduler'
 import { SliderView } from '../../ui/controls'
 import { PageHeaderView } from '../../ui/page-header'
 

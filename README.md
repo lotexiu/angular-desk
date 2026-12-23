@@ -17,7 +17,7 @@ O app consome as bibliotecas do monorepo (`workspace:*`):
 
 ## Como está organizado
 
-- `src/atlas/` — tudo o que não depende de framework: núcleo da mesa, temas e CSS, efeitos, programas de canvas e a lógica de cada exemplo. É o mesmo código das outras vitrines.
+- `@lotexiu/atlas` (`packages/atlas` no monorepo): tudo o que não depende de framework, ou seja, núcleo da mesa, temas e CSS, efeitos, programas de canvas e a lógica de cada exemplo. As três vitrines usam o mesmo pacote.
 - `src/app/shell/` — a mesa em Angular: janelas, barra de tarefas, menu, relógio, notificações, bloqueio.
 - `src/app/ui/` — os controles visuais em cima dos controles headless.
 - `src/app/apps/` — um componente por exemplo, ligados ao catálogo em `app-components.ts`.

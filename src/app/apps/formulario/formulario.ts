@@ -2,7 +2,7 @@ import { ChangeDetectionStrategy, Component, signal } from '@angular/core'
 import { fromReactive } from '@lotexiu/angular'
 import { Form } from '@lotexiu/typescript'
 import type { TControlDefinitions } from '@lotexiu/typescript'
-import { notify } from '../../../atlas/core/notifications'
+import { notify } from '@lotexiu/atlas/core/notifications'
 import { FormControlView } from '../../ui/controls'
 
 const REGISTRATION_DEFINITIONS = {

@@ -1,10 +1,11 @@
 import { afterNextRender, ChangeDetectionStrategy, Component, computed, effect, ElementRef, input, signal, viewChild } from '@angular/core'
 import { LxKeys, LxPart, fromReactive, track } from '@lotexiu/angular'
 import { PanZoom, Random, Slider } from '@lotexiu/typescript'
-import { MAP_HEIGHT, MAP_WIDTH, paintTerrain } from '../../../atlas/apps/visualizador/terrain'
+import { MAP_HEIGHT, MAP_WIDTH, drawTerrain } from '@lotexiu/atlas/apps/visualizador/terrain'
 import { LxPanZoom } from '../../ui/bindings'
 import { SliderView } from '../../ui/controls'
 import { IconView } from '../../ui/icon'
+import { generateTerrain } from '@lotexiu/atlas/apps/visualizador/terrain-client'
 
 const PLACE_NAMES = ['Aurora', 'Brisa', 'Cânion', 'Delta', 'Eclipse', 'Faro', 'Geleira', 'Horizonte', 'Ilhota', 'Jardim', 'Karst', 'Lago', 'Mirante', 'Névoa', 'Oásis', 'Pico']
 const PLACE_COUNT = 16
@@ -139,12 +140,18 @@ export class ViewerLabView {
 	constructor() {
 		effect((onCleanup) => {
 			const seed = this.seedValue()
-			const timer = setTimeout(() => {
+			let discarded = false
+			const timer = setTimeout(async () => {
+				const pixels = await generateTerrain(seed)
+				if (discarded || pixels === null) return
 				const canvas = this.terrain().nativeElement
-				paintTerrain(canvas, seed)
+				drawTerrain(canvas, pixels)
 				this.source.set(canvas)
 			}, REPAINT_DELAY)
-			onCleanup(() => clearTimeout(timer))
+			onCleanup(() => {
+				discarded = true
+				clearTimeout(timer)
+			})
 		})
 		afterNextRender(() => {
 			requestAnimationFrame(() => this.fitMap())

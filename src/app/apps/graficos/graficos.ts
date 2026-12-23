@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, signal } from '@angular/core'
 import { fromReactive, track } from '@lotexiu/angular'
 import { RadioGroup, Slider, Switch } from '@lotexiu/typescript'
-import { activityGrid, categoryTotals, monthlySeries, radarSeries, scatterPoints } from '../../../atlas/ui/charts/datasets'
+import { activityGrid, categoryTotals, monthlySeries, radarSeries, scatterPoints } from '@lotexiu/atlas/ui/charts/datasets'
 import { BarChartView } from '../../ui/charts/bar-chart'
 import { GaugeChartView, HeatmapChartView, RadarChartView, RealtimeChartView, ScatterChartView } from '../../ui/charts/other-charts'
 import { PieChartView } from '../../ui/charts/pie-chart'

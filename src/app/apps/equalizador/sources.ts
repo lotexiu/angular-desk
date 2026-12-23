@@ -2,9 +2,9 @@ import { signal as angularSignal } from '@angular/core'
 import { Select, signal, writable } from '@lotexiu/typescript'
 import type { Signal } from '@lotexiu/typescript'
 import { FileUtils } from '@lotexiu/dom'
-import { canChooseOutput } from '../../../atlas/apps/equalizador/engine'
-import type { EqualizerEngine } from '../../../atlas/apps/equalizador/engine'
-import { switchProfile } from '../../../atlas/apps/equalizador/state'
+import { canChooseOutput } from '@lotexiu/atlas/apps/equalizador/engine'
+import type { EqualizerEngine } from '@lotexiu/atlas/apps/equalizador/engine'
+import { switchProfile } from '@lotexiu/atlas/apps/equalizador/state'
 
 export type TSource = 'demo' | 'file' | 'microphone' | 'tab'
 

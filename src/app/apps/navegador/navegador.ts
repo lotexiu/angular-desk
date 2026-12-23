@@ -3,7 +3,7 @@ import { ChangeDetectionStrategy, Component, computed, effect, input, output, si
 import type { Type } from '@angular/core'
 import { LxKeys, LxPart, fromReactive, track } from '@lotexiu/angular'
 import { computed as reactiveComputed, IdUtils, signal, Tabs, TextField, ValueHistory } from '@lotexiu/typescript'
-import { HOME_ADDRESS, normalizeAddress, parseAddress } from '../../../atlas/apps/navegador/address'
+import { HOME_ADDRESS, normalizeAddress, parseAddress } from '@lotexiu/atlas/apps/navegador/address'
 import { TextFieldView } from '../../ui/controls'
 import { IconView } from '../../ui/icon'
 import { BrowserExternalPage, BrowserHomePage, BrowserInputsPage, BrowserMissingPage, BrowserSearchPage, BrowserShopPage, BrowserTravelPage } from './pages'

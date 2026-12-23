@@ -1,8 +1,8 @@
 import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core'
 import { fromReactive } from '@lotexiu/angular'
-import { describeLibrary } from '../../atlas/core/library-info'
-import { profileSnapshot } from '../../atlas/core/profiles'
-import type { TAppDefinition } from '../../atlas/core/types'
+import { describeLibrary } from '../framework'
+import { profileSnapshot } from '@lotexiu/atlas/core/profiles'
+import type { TAppDefinition } from '@lotexiu/atlas/core/types'
 
 @Component({
 	selector: 'lx-window-info',

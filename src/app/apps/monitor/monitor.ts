@@ -4,24 +4,25 @@ import { NgComponentOutlet } from '@angular/common'
 import { fromReactive, track } from '@lotexiu/angular'
 import { Select, signal as reactiveSignal, Switch, Tabs } from '@lotexiu/typescript'
 import type { TManagedWindow } from '@lotexiu/typescript'
-import { BENCHMARKS, measureOperationsPerSecond } from '../../../atlas/apps/monitor/benchmarks'
-import type { TBenchmarkMessage } from '../../../atlas/apps/monitor/benchmarks.worker'
-import { METRICS_REFRESH_CHOICES } from '../../../atlas/core/declarations'
-import { desk } from '../../../atlas/core/desk'
-import { backgroundCost, domNodes, effectCost, frameTime, framesPerSecond, heapMegabytes, longFrames, longTaskMilliseconds, longTasks, memorySupported, metricsRefresh, totalFrames } from '../../../atlas/core/metrics'
-import { profileSnapshot } from '../../../atlas/core/profiles'
-import type { TRenderProfile } from '../../../atlas/core/profiles'
-import { liveBlurLimit } from '../../../atlas/core/quality'
-import { reportRender, threadCostOf, threads } from '../../../atlas/core/threads'
-import type { TThreadInfo } from '../../../atlas/core/threads'
-import { EFFECT_CHOICE_BY_ID, mouseEffect } from '../../../atlas/effects/registry'
-import { deskTheme, styleInfos } from '../../../atlas/themes/engine'
-import type { TAppWindowData } from '../../../atlas/core/types'
+import { BENCHMARKS, measureOperationsPerSecond } from '@lotexiu/atlas/apps/monitor/benchmarks'
+import type { TBenchmarkMessage } from '@lotexiu/atlas/apps/monitor/benchmarks.worker'
+import { METRICS_REFRESH_CHOICES } from '@lotexiu/atlas/core/declarations'
+import { desk } from '@lotexiu/atlas/core/desk'
+import { backgroundCost, domNodes, effectCost, frameTime, framesPerSecond, heapMegabytes, longFrames, longTaskMilliseconds, longTasks, memorySupported, metricsRefresh, totalFrames } from '@lotexiu/atlas/core/metrics'
+import { profileSnapshot } from '@lotexiu/atlas/core/profiles'
+import type { TRenderProfile } from '@lotexiu/atlas/core/profiles'
+import { liveBlurLimit } from '@lotexiu/atlas/core/quality'
+import { reportRender, threadCostOf, threads } from '@lotexiu/atlas/core/threads'
+import type { TThreadInfo } from '@lotexiu/atlas/core/threads'
+import { EFFECT_CHOICE_BY_ID, mouseEffect } from '@lotexiu/atlas/effects/registry'
+import { deskTheme, styleInfos } from '@lotexiu/atlas/themes/engine'
+import type { TAppWindowData } from '@lotexiu/atlas/core/types'
 import { LineChartView } from '../../ui/charts/line-chart'
 import { SelectView } from '../../ui/choice-controls'
 import { SwitchView } from '../../ui/controls'
 import { IconView } from '../../ui/icon'
 import { TabsView } from '../../ui/navigation-controls'
+import { createBenchmarksWorker } from '@lotexiu/atlas/apps/monitor/create-benchmarks-worker'
 
 const FRAME_BUDGET = 16.7
 const BACKGROUND_BUDGET = 4
@@ -356,7 +357,7 @@ export class MonitorBenchmarksView {
 	}
 
 	runInWorker(): void {
-		const worker = new Worker(new URL('../../../atlas/apps/monitor/benchmarks.worker.ts', import.meta.url), { type: 'module' })
+		const worker = createBenchmarksWorker()
 		reportRender.start('benchmarks', 'benchmarks.worker.ts', 'worker')
 		worker.onmessage = (event: MessageEvent<TBenchmarkMessage>) => {
 			if (event.data.kind === 'result') {

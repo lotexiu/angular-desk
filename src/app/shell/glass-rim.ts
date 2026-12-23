@@ -1,9 +1,9 @@
 import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core'
 import { fromReactive } from '@lotexiu/angular'
 import { LxHtml } from '../ui/bindings'
-import { createRimTiles } from '../../atlas/themes/glass/rim-tiles'
-import type { TRimTiles } from '../../atlas/themes/glass/rim-tiles'
-import { deskTheme } from '../../atlas/themes/engine'
+import { createRimTiles } from '@lotexiu/atlas/themes/glass/rim-tiles'
+import type { TRimTiles } from '@lotexiu/atlas/themes/glass/rim-tiles'
+import { deskTheme } from '@lotexiu/atlas/themes/engine'
 
 const THICKNESS_LIMIT = 28
 const MINIMUM_SIDES = 4

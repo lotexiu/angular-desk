@@ -1,4 +1,4 @@
-@import './atlas/index.css';
+@import '@lotexiu/atlas/index.css';
 
 .equalizer > lx-tabs > div { height: 100%; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); }
 .creator-editor > lx-tabs > div { grid-template-rows: auto minmax(0, 1fr); min-height: 0; }

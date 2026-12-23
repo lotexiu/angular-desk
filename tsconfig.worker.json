@@ -5,5 +5,5 @@
     "lib": ["es2022", "webworker"],
     "types": []
   },
-  "include": ["src/**/*.worker.ts", "src/atlas/render/worker.ts"]
+  "include": ["../../packages/atlas/src/**/*.worker.ts", "../../packages/atlas/src/render/worker.ts"]
 }

@@ -1,8 +1,8 @@
 import { ChangeDetectionStrategy, Component, computed, effect, ElementRef, viewChild } from '@angular/core'
 import { fromReactive } from '@lotexiu/angular'
 import { FocusUtils } from '@lotexiu/dom'
-import { now } from '../../atlas/core/clock'
-import { locked, unlockScreen } from '../../atlas/core/lock'
+import { now } from '@lotexiu/atlas/core/clock'
+import { locked, unlockScreen } from '@lotexiu/atlas/core/lock'
 import { IconView } from '../ui/icon'
 
 const timeFormat = new Intl.DateTimeFormat('pt-BR', { hour: '2-digit', minute: '2-digit' })
