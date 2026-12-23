@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core'
+import { ChangeDetectionStrategy, Component, computed, effect, ElementRef, input, viewChild } from '@angular/core'
 import { fromReactive, track } from '@lotexiu/angular'
 import { RadioGroup } from '@lotexiu/typescript'
 import type { TManagedWindow } from '@lotexiu/typescript'
@@ -11,6 +11,7 @@ import type { TPanelPosition } from '@lotexiu/atlas/core/panel'
 import type { TAppWindowData } from '@lotexiu/atlas/core/types'
 import { cycleEffect, EFFECT_CHOICE_BY_ID, mouseEffect } from '@lotexiu/atlas/effects/registry'
 import { openAppById, panelActions, windowActions } from '@lotexiu/atlas/shell/actions'
+import { connectTaskElement } from '@lotexiu/atlas/shell/task-element'
 import { overviewDialog } from '@lotexiu/atlas/shell/overview'
 import { deskTheme } from '@lotexiu/atlas/themes/engine'
 import { RadioGroupView } from '../ui/controls'
@@ -25,6 +26,7 @@ import { StartMenuView } from './start-menu'
 	changeDetection: ChangeDetectionStrategy.OnPush,
 	template: `
 		<button
+			#button
 			type="button"
 			class="task"
 			[attr.title]="managed().data.app.title"
@@ -45,6 +47,11 @@ export class TaskButtonView {
 	readonly active = input.required<boolean>()
 	readonly showLabel = input.required<boolean>()
 	readonly state = track(this.managed, (managed) => managed.frame.state())
+	readonly button = viewChild.required<ElementRef<HTMLButtonElement>>('button')
+
+	constructor() {
+		effect((onCleanup) => onCleanup(connectTaskElement(this.button().nativeElement, this.managed())))
+	}
 
 	toggle(): void {
 		windowDesk.toggle(this.managed().id)
@@ -88,7 +95,7 @@ export class FrameRateView {
 			<div class="taskbar-content">
 				<lx-start-menu [position]="position()" />
 				<div class="taskbar-tasks">
-					@for (managed of visibleWindows(); track managed.id) {
+					@for (managed of windows(); track managed.id) {
 						<lx-task-button [managed]="managed" [active]="active()?.id === managed.id" [showLabel]="labels() && !vertical()" />
 					}
 				</div>
@@ -115,7 +122,7 @@ export class TaskbarView {
 	readonly cycleEffect = cycleEffect
 	readonly overview = overviewDialog
 	readonly panelMargin = PANEL_FLOAT_MARGIN
-	readonly windows = fromReactive(windowDesk.here)
+	readonly windows = fromReactive(windowDesk.tasksHere)
 	readonly active = fromReactive(windowDesk.active)
 	readonly mode = fromReactive(deskTheme.mode)
 	readonly effect = fromReactive(mouseEffect)
@@ -132,7 +139,6 @@ export class TaskbarView {
 	readonly pager = new RadioGroup<string, string>({ items: WORKSPACES, label: (key) => key, value: windowDesk.workspace })
 	readonly vertical = computed(() => this.position() === 'left' || this.position() === 'right')
 	readonly thickness = computed(() => panelThickness(this.position(), this.size()))
-	readonly visibleWindows = computed(() => [...this.windows()].sort((left, right) => left.id.localeCompare(right.id)))
 	readonly effectTitle = computed(() => `Efeito do mouse: ${EFFECT_CHOICE_BY_ID.get(this.effect())?.label ?? 'nenhum'}`)
 
 	showDesktop(): void {
