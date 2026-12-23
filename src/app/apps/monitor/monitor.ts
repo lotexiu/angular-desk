@@ -11,7 +11,7 @@ import { desk } from '@lotexiu/atlas/core/desk'
 import { backgroundCost, domNodes, effectCost, frameTime, framesPerSecond, heapMegabytes, longFrames, longTaskMilliseconds, longTasks, memorySupported, metricsRefresh, totalFrames } from '@lotexiu/atlas/core/metrics'
 import { profileSnapshot } from '@lotexiu/atlas/core/profiles'
 import type { TRenderProfile } from '@lotexiu/atlas/core/profiles'
-import { liveBlurLimit } from '@lotexiu/atlas/core/quality'
+import { liveBlurSummary } from '@lotexiu/atlas/core/quality'
 import { reportRender, threadCostOf, threads } from '@lotexiu/atlas/core/threads'
 import type { TThreadInfo } from '@lotexiu/atlas/core/threads'
 import { EFFECT_CHOICE_BY_ID, mouseEffect } from '@lotexiu/atlas/effects/registry'
@@ -155,7 +155,7 @@ export class MonitorProcessesView {
 					<span class="badge">{{ tokenCount() }} variáveis CSS</span>
 					<span class="badge">fundo desenhado em: {{ threadLabel('background') }}</span>
 					<span class="badge">efeito desenhado em: {{ threadLabel('effect') }}</span>
-					<span class="badge">janelas com desfoque ao vivo: {{ liveLimit() }} (ajusta sozinho conforme o fps)</span>
+					<span class="badge">{{ blurSummary() }}</span>
 					<span class="badge">animações: {{ adjustments().animated ? 'ligadas' : 'desligadas' }}</span>
 				</div>
 			</div>
@@ -194,7 +194,7 @@ export class MonitorResourcesView {
 	readonly effectValues = fromReactive(effectCost.values)
 	readonly effectSummary = fromReactive(effectCost.summary)
 	readonly running = fromReactive(threads)
-	readonly liveLimit = fromReactive(liveBlurLimit)
+	readonly blurSummary = fromReactive(liveBlurSummary)
 	readonly nodes = fromReactive(domNodes.values)
 	readonly longCount = fromReactive(longTasks)
 	readonly longSummary = fromReactive(longTaskMilliseconds.summary)

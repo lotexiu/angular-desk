@@ -9,7 +9,6 @@ import { connectWindowElement } from '@lotexiu/atlas/shell/window-element'
 import { observeWindowUpdates } from '@lotexiu/atlas/core/window-updates'
 import { liveBlurLimit } from '@lotexiu/atlas/core/quality'
 import type { TAppWindowData } from '@lotexiu/atlas/core/types'
-import { glassRefracts } from '@lotexiu/atlas/themes/glass/support'
 import { frameMarkup } from '@lotexiu/atlas/themes/backdrops'
 import { deskTheme } from '@lotexiu/atlas/themes/engine'
 import type { TStyleInfo } from '@lotexiu/atlas/themes/types'
@@ -98,14 +97,13 @@ export class WindowView {
 	readonly live = computed(() => this.windowsAbove() < this.liveLimit())
 	readonly info = fromReactive(deskTheme.components)
 	readonly adjustments = fromReactive(deskTheme.activeAdjustments)
-	readonly styleName = fromReactive(deskTheme.style)
 	readonly frameIdentifier = computed(() => (this.info() as TStyleInfo).frame)
 	readonly frameHtml = computed(() => {
 		const identifier = this.frameIdentifier()
 		const { width, height } = this.rectangle()
 		return identifier === undefined ? undefined : frameMarkup(identifier, width, height, this.managed().id)
 	})
-	readonly refracting = computed(() => glassRefracts && this.styleName().name === 'glass' && this.adjustments().refraction !== false && this.state() === 'normal' && this.live() && !this.away())
+	readonly refracting = computed(() => this.adjustments().refraction === true && this.state() === 'normal' && this.live() && !this.away())
 
 	constructor() {
 		afterRenderEffect((onCleanup) => {
