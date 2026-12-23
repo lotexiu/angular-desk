@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, DestroyRef, ElementRef, inject, signal } from '@angular/core'
 import { fromReactive } from '@lotexiu/angular'
+import { VisibilityUtils } from '@lotexiu/dom'
 import { FrameUtils, PathBuilder, signal as reactiveSignal, StopWatch, ticker } from '@lotexiu/typescript'
-import { whileElementVisible } from '@lotexiu/atlas/ui/while-visible'
 import { IconView } from '../../ui/icon'
 import { PageHeaderView } from '../../ui/page-header'
 
@@ -69,7 +69,7 @@ export class AnalogClockView {
 	readonly secondTip = computed(() => PathBuilder.polar(CENTER, 88, this.seconds() * DEGREES_PER_MINUTE))
 
 	constructor() {
-		const stop = whileElementVisible(inject<ElementRef<HTMLElement>>(ElementRef).nativeElement, () => {
+		const stop = VisibilityUtils.whileVisible(inject<ElementRef<HTMLElement>>(ElementRef).nativeElement, () => {
 			let cancel = () => {}
 			const frame = () => {
 				this.now.set(new Date())
@@ -135,7 +135,7 @@ export class StopwatchPanelView {
 	readonly format = formatDuration
 
 	constructor() {
-		const stop = whileElementVisible(inject<ElementRef<HTMLElement>>(ElementRef).nativeElement, () => {
+		const stop = VisibilityUtils.whileVisible(inject<ElementRef<HTMLElement>>(ElementRef).nativeElement, () => {
 			this.refresh.start()
 			return this.refresh.stop
 		})

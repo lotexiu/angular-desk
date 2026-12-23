@@ -1,12 +1,12 @@
 import { afterNextRender, ChangeDetectionStrategy, Component, computed, DestroyRef, effect, ElementRef, inject, input, signal, viewChild } from '@angular/core'
 import { LxKeys, LxPart, fromReactive, track } from '@lotexiu/angular'
+import { VisibilityUtils } from '@lotexiu/dom'
 import { PanZoom, Random, Slider } from '@lotexiu/typescript'
 import { MAP_HEIGHT, MAP_WIDTH, drawTerrain } from '@lotexiu/atlas/apps/visualizador/terrain'
 import { LxPanZoom } from '../../ui/bindings'
 import { SliderView } from '../../ui/controls'
 import { IconView } from '../../ui/icon'
 import { createTerrainRequester } from '@lotexiu/atlas/apps/visualizador/terrain-client'
-import { whenElementFirstVisible } from '@lotexiu/atlas/ui/while-visible'
 
 const PLACE_NAMES = ['Aurora', 'Brisa', 'Cânion', 'Delta', 'Eclipse', 'Faro', 'Geleira', 'Horizonte', 'Ilhota', 'Jardim', 'Karst', 'Lago', 'Mirante', 'Névoa', 'Oásis', 'Pico']
 const PLACE_COUNT = 16
@@ -157,7 +157,7 @@ export class ViewerLabView {
 		})
 		const destroyed = inject(DestroyRef)
 		afterNextRender(() => {
-			destroyed.onDestroy(whenElementFirstVisible(this.viewportElement().nativeElement, () => this.fitMap()))
+			destroyed.onDestroy(VisibilityUtils.whenVisible(this.viewportElement().nativeElement, () => this.fitMap()))
 		})
 	}
 

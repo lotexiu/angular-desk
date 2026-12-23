@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, effect, ElementRef, input, output, signal, viewChild } from '@angular/core'
 import { fromReactive } from '@lotexiu/angular'
+import { VisibilityUtils } from '@lotexiu/dom'
 import { LinearScale, LogScale, NumberFieldUtils, PathBuilder } from '@lotexiu/typescript'
 import type { EqualizerEngine } from '@lotexiu/atlas/apps/equalizador/engine'
 import { activeBands, frequencyRange, responseOf } from '@lotexiu/atlas/apps/equalizador/filters'
@@ -13,7 +14,6 @@ import { FILTER_EXAMPLES, RECIPES } from '@lotexiu/atlas/apps/equalizador/preset
 import type { TRecipe } from '@lotexiu/atlas/apps/equalizador/presets'
 import { addBand, equalizerBands, equalizerChosenBand, equalizerComparison, equalizerEnabled, equalizerPreamp, equalizerSelected, formatFrequency, measurementCurve, originalShown, removeBand, selectBand, selectedLineShown, targetCurve, updateBand } from '@lotexiu/atlas/apps/equalizador/state'
 import type { TBand } from '@lotexiu/atlas/apps/equalizador/types'
-import { whileElementVisible } from '@lotexiu/atlas/ui/while-visible'
 import { LxSize } from '../../ui/bindings'
 
 const LEVELS: readonly [number, number] = [-100, -10]
@@ -88,7 +88,7 @@ export class SpectrumView {
 				draw(analysers.after, style.getPropertyValue('--accent'), true)
 				draw(analysers.before, style.getPropertyValue('--muted'), false)
 			}
-			onCleanup(whileElementVisible(surface, () => {
+			onCleanup(VisibilityUtils.whileVisible(surface, () => {
 				frame = requestAnimationFrame(paint)
 				return () => cancelAnimationFrame(frame)
 			}))
