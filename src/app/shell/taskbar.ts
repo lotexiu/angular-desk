@@ -13,7 +13,7 @@ import { cycleEffect, EFFECT_CHOICE_BY_ID, mouseEffect } from '@lotexiu/atlas/ef
 import { openAppById, panelActions, windowActions } from '@lotexiu/atlas/shell/actions'
 import { connectTaskElement } from '@lotexiu/atlas/shell/task-element'
 import { overviewDialog } from '@lotexiu/atlas/shell/overview'
-import { deskTheme } from '@lotexiu/atlas/themes/engine'
+import { deskTheme, toggleMode } from '@lotexiu/atlas/themes/engine'
 import { RadioGroupView } from '../ui/controls'
 import { IconView } from '../ui/icon'
 import { ClockPopupView } from './clock-popup'
@@ -150,7 +150,7 @@ export class TaskbarView {
 	}
 
 	toggleMode(): void {
-		deskTheme.mode.set(this.mode() === 'dark' ? 'light' : 'dark')
+		toggleMode()
 	}
 
 	openPanelMenu(event: MouseEvent): void {

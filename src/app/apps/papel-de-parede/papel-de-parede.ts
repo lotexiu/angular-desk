@@ -3,7 +3,7 @@ import { fromReactive } from '@lotexiu/angular'
 import { RadioGroup, Slider, Switch } from '@lotexiu/typescript'
 import type { TExtractedColor } from '@lotexiu/typescript'
 import { applySuggestedAccent, chooseWallpaperFile, clearWallpaper, suggestedAccent, suggestedMode, wallpaper, wallpaperAnalyzing, wallpaperBlur, wallpaperColors, wallpaperDim, wallpaperEnabled, wallpaperFit, wallpaperFollowing, wallpaperProblem } from '@lotexiu/atlas/core/wallpaper'
-import { chooseAccent, deskTheme } from '@lotexiu/atlas/themes/engine'
+import { chooseAccent, deskTheme, setMode } from '@lotexiu/atlas/themes/engine'
 import { RadioGroupView, SliderView, SwitchView } from '../../ui/controls'
 import { IconView } from '../../ui/icon'
 import { PageHeaderView } from '../../ui/page-header'
@@ -126,7 +126,7 @@ export class WallpaperLabView {
 	}
 
 	useMode(mode: 'light' | 'dark'): void {
-		deskTheme.mode.set(mode)
+		setMode(mode)
 	}
 
 	allowDrop(event: DragEvent): void {

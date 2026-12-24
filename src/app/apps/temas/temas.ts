@@ -1,15 +1,16 @@
-import { ChangeDetectionStrategy, Component, computed, DestroyRef, inject, input } from '@angular/core'
+import { ChangeDetectionStrategy, Component, computed, DestroyRef, effect, ElementRef, inject, input, viewChild } from '@angular/core'
 import { fromReactive } from '@lotexiu/angular'
 import { ColorUtils, Form, Slider, Switch, Theme, writable } from '@lotexiu/typescript'
 import type { TColor, ThemeStyle } from '@lotexiu/typescript'
 import { APP_BY_ID } from '@lotexiu/atlas/apps/registry'
 import { openApp } from '@lotexiu/atlas/core/desk'
 import { chooseEffect, EFFECT_CHOICES, mouseEffect, NO_EFFECT } from '@lotexiu/atlas/effects/registry'
-import { chooseAccent, deskTheme, selectStyle, styleInfos } from '@lotexiu/atlas/themes/engine'
+import { chooseAccent, deskTheme, selectStyle, setMode, styleInfos } from '@lotexiu/atlas/themes/engine'
 import { DESK_STYLES } from '@lotexiu/atlas/themes/styles/definitions'
 import { FormControlView, SliderView, SwitchView } from '../../ui/controls'
 import { IconView } from '../../ui/icon'
-import { INITIAL_PREVIEW_COUNT, PREVIEW_HEIGHT } from '@lotexiu/atlas/apps/temas/preview'
+import type { TStyleInfo } from '@lotexiu/atlas/themes/types'
+import { INITIAL_PREVIEW_COUNT, mountPreview, PREVIEW_HEIGHT } from '@lotexiu/atlas/apps/temas/preview'
 import { createProgressiveCount } from '@lotexiu/atlas/ui/progressive-count'
 
 const SWATCHES = ['#7c5cff', '#3b82f6', '#1fb5d6', '#27d65a', '#9bbc0f', '#f5b82e', '#ff5a36', '#f06292', '#ff2bd6', '#a1a1aa']
@@ -96,12 +97,16 @@ export class EffectPickerView {
 	changeDetection: ChangeDetectionStrategy.OnPush,
 	template: `
 		<div
+			#host
+			class="style-preview"
 			[attr.data-style]="style().name"
 			[attr.data-mode]="mode()"
 			data-animated="false"
 			[style]="containerStyle()"
 		>
-			<div class="window" style="left: 14px; top: 14px; right: 14px; bottom: 14px; animation: none" [style.font-family]="tokens()['font']" data-active="">
+			<div class="preview-backdrop"></div>
+			<div class="window" style="left: 18px; top: 22px; right: 18px; bottom: 20px" [style.font-family]="tokens()['font']" data-active="">
+				<div class="preview-frame" style="display: contents"></div>
 				<div class="titlebar" style="cursor: default"><span class="window-title"><lx-icon name="Folder" [size]="14" /> Janela</span></div>
 				<div class="window-body" style="padding: 8px; display: flex; gap: 6px; align-items: center">
 					<span class="btn" data-kind="primary" data-size="small"><lx-icon name="Sparkles" [size]="12" /> Ação</span>
@@ -113,14 +118,19 @@ export class EffectPickerView {
 	`,
 })
 export class StylePreviewView {
+	readonly host = viewChild.required<ElementRef<HTMLElement>>('host')
 	readonly style = input.required<ThemeStyle>()
 	readonly mode = fromReactive(deskTheme.mode)
 	readonly tokens = computed(() => new Theme<ThemeStyle>({ style: this.style(), mode: this.mode() }).tokens() as Record<string, string>)
 	readonly containerStyle = computed(() => {
 		const tokens = this.tokens()
 		const variables = Object.entries(tokens).map(([name, value]) => `--${name}: ${value}`).join('; ')
-		return `${variables}; position: relative; height: ${PREVIEW_HEIGHT}px; overflow: hidden; background: ${tokens['bg']}; border-radius: var(--radius); font-family: ${tokens['font']}; pointer-events: none`
+		return `${variables}; height: ${PREVIEW_HEIGHT}px; background: ${tokens['bg']}; border-radius: var(--radius); font-family: ${tokens['font']}`
 	})
+
+	constructor() {
+		effect((onCleanup) => onCleanup(mountPreview(this.host().nativeElement, this.style().components as TStyleInfo, this.mode())))
+	}
 }
 
 @Component({
@@ -155,7 +165,7 @@ export class AdjustmentsFormView {
 	template: `
 		<div class="page">
 			<div><h1>Temas</h1><p class="muted">Cada estilo é um <span class="mono">ThemeStyle</span>: paletas, papéis de cor com contraste exigido, ajustes e tokens. A lib gera as variáveis CSS; o resto é CSS comum.</p></div>
-			<div class="grid" style="grid-template-columns: repeat(auto-fill, minmax(200px, 1fr))">
+			<div class="grid" style="grid-template-columns: repeat(auto-fill, minmax(230px, 1fr))">
 				@for (info of infos; track info.id; let position = $index) {
 					<article class="card" [style.border-color]="info.id === style().name ? 'var(--accent)' : null">
 						@if (position < mountedPreviews()) {
@@ -207,7 +217,7 @@ export class ThemesView {
 	readonly mountedPreviews = fromReactive(this.previews.count)
 	readonly style = fromReactive(deskTheme.style)
 	readonly checks = fromReactive(deskTheme.checks)
-	readonly darkMode = new Switch({ value: writable(() => deskTheme.mode() === 'dark', (dark) => deskTheme.mode.set(dark ? 'dark' : 'light')) })
+	readonly darkMode = new Switch({ value: writable(() => deskTheme.mode() === 'dark', (dark) => setMode(dark ? 'dark' : 'light')) })
 	readonly contrast = new Slider({ min: -1, max: 1, step: 0.25, value: deskTheme.contrast, format: (value) => value.toFixed(2) })
 	readonly summary = computed(() => {
 		const failing = this.checks().filter((check) => !check.passed)
