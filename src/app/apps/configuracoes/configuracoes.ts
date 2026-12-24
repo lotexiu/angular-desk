@@ -1,10 +1,11 @@
-import { ChangeDetectionStrategy, Component } from '@angular/core'
+import { afterNextRender, ChangeDetectionStrategy, Component, DestroyRef, ElementRef, inject } from '@angular/core'
 import { RadioGroup, Slider, Switch, writable } from '@lotexiu/typescript'
 import { doNotDisturb, notify } from '@lotexiu/atlas/core/notifications'
 import { CURSOR_CHOICES, cursorChoice, PANEL_ALIGNMENTS, PANEL_POSITIONS, PANEL_SIZE, panelAlignment, panelAutoHide, panelFitContent, panelFloating, panelFrameRate, panelLabels, panelPosition, panelSize } from '@lotexiu/atlas/core/panel'
 import { alignShortcuts, ICON_FLOWS, ICON_SIZE_KEYS, restoreDefaultShortcuts, shortcutFlow, shortcutIconSize, shortcutSnap } from '@lotexiu/atlas/core/shortcuts'
 import type { TIconFlow, TIconSize } from '@lotexiu/atlas/core/shortcuts'
 import { deskArea } from '@lotexiu/atlas/core/viewport'
+import { revealSettingsTarget } from '@lotexiu/atlas/shell/actions'
 import { reopenWindows } from '@lotexiu/atlas/shell/session'
 import { soundsEnabled } from '@lotexiu/atlas/core/sounds'
 import { RadioGroupView, SliderView, SwitchView } from '../../ui/controls'
@@ -13,6 +14,7 @@ import { PageHeaderView } from '../../ui/page-header'
 import { AccountCardView } from './account-card'
 import { BackdropCardView } from './backdrop-card'
 import { EnergyCardView } from './energy-card'
+import { ResetCardView } from './reset-card'
 import { SettingView } from './setting'
 
 const LABELS: Readonly<Record<string, string>> = {
@@ -36,7 +38,7 @@ const labelOf = (key: string) => LABELS[key]
 
 @Component({
 	selector: 'lx-settings-lab',
-	imports: [PageHeaderView, AccountCardView, EnergyCardView, BackdropCardView, SettingView, RadioGroupView, SliderView, SwitchView, IconView],
+	imports: [PageHeaderView, AccountCardView, EnergyCardView, BackdropCardView, ResetCardView, SettingView, RadioGroupView, SliderView, SwitchView, IconView],
 	changeDetection: ChangeDetectionStrategy.OnPush,
 	template: `
 		<div class="page">
@@ -45,7 +47,7 @@ const labelOf = (key: string) => LABELS[key]
 			<lx-account-card />
 			<lx-energy-card />
 			<lx-backdrop-card />
-			<div class="card">
+			<div class="card" data-settings="panel">
 				<h3>Painel</h3>
 				<lx-setting label="Posição"><lx-radio-group [control]="position" /></lx-setting>
 				<lx-setting label="Alinhamento"><lx-radio-group [control]="alignment" /></lx-setting>
@@ -84,6 +86,7 @@ const labelOf = (key: string) => LABELS[key]
 					<button type="button" class="btn" (click)="restoreShortcuts()">Restaurar atalhos padrão</button>
 				</div>
 			</div>
+			<lx-reset-card />
 			</div>
 		</div>
 	`,
@@ -104,6 +107,12 @@ export class SettingsLabView {
 	readonly iconFlow = new RadioGroup<string, string>({ items: ICON_FLOWS, label: labelOf, value: writable<string | undefined>(() => shortcutFlow(), (value) => shortcutFlow.set(value as TIconFlow)) })
 	readonly reopen = new Switch({ value: reopenWindows })
 	readonly snap = new Switch({ value: shortcutSnap })
+
+	constructor() {
+		const page = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement
+		const destroyed = inject(DestroyRef)
+		afterNextRender(() => destroyed.onDestroy(revealSettingsTarget(page)))
+	}
 
 	alignNow(): void {
 		alignShortcuts(deskArea())

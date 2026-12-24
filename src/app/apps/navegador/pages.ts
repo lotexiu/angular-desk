@@ -1,14 +1,11 @@
 import { NgTemplateOutlet } from '@angular/common'
-import { ChangeDetectionStrategy, Component, computed, Directive, effect, ElementRef, input, signal, viewChild } from '@angular/core'
+import { ChangeDetectionStrategy, Component, computed, Directive, effect, ElementRef, input, linkedSignal, signal, viewChild } from '@angular/core'
 import { fromReactive, track } from '@lotexiu/angular'
 import { cep, detectPersonOrCompany, phone, UF_LIST } from '@lotexiu/br'
 import { InputStateUtils } from '@lotexiu/dom'
-import { Duration, IdUtils, KeyboardState, MouseState, PlainTime, Select, signal as reactiveSignal, StringUtils, TextField } from '@lotexiu/typescript'
-import { HELP_TOPICS } from '../../framework'
-import { HOME_ADDRESS, searchAddress } from '@lotexiu/atlas/apps/navegador/address'
+import { Duration, IdUtils, KeyboardState, MouseState, PlainTime, Select, signal as reactiveSignal, TextField } from '@lotexiu/typescript'
+import { HOME_ADDRESS, opensInside, searchAddress } from '@lotexiu/atlas/apps/navegador/address'
 import { isYouTube, youTubePlayer } from '@lotexiu/atlas/apps/navegador/youtube'
-import { appList } from '@lotexiu/atlas/apps/registry'
-import { openApp } from '@lotexiu/atlas/core/desk'
 import { notify } from '@lotexiu/atlas/core/notifications'
 import { SelectView } from '../../ui/choice-controls'
 import { TextFieldView } from '../../ui/controls'
@@ -35,10 +32,10 @@ const SITES = [
 	changeDetection: ChangeDetectionStrategy.OnPush,
 	template: `
 		<div class="browser-home">
-			<h2 class="browser-home-title">Internet de mentira</h2>
+			<h2 class="browser-home-title">Para onde vamos?</h2>
 			<form class="browser-home-search" (submit)="submitSearch($event)">
 				<lx-icon name="Search" [size]="16" />
-				<lx-text-field [control]="search" label="Buscar na mesa" placeholder="Buscar apps e ajuda…" />
+				<lx-text-field [control]="search" label="Buscar na web" placeholder="Pesquisar na web, imagens, código e nesta mesa…" />
 			</form>
 			<div class="browser-home-tiles">
 				@for (site of sites; track site.address) {
@@ -60,46 +57,6 @@ export class BrowserHomePage extends BrowserPage {
 	submitSearch(event: Event): void {
 		event.preventDefault()
 		if (this.text().trim() !== '') this.go()(searchAddress(this.text().trim()))
-	}
-}
-
-const simplify = (text: string) => StringUtils.noAccent(text).toLocaleLowerCase()
-
-@Component({
-	selector: 'lx-browser-search',
-	imports: [IconView],
-	changeDetection: ChangeDetectionStrategy.OnPush,
-	template: `
-		<div class="grid">
-			<p class="muted small">{{ apps().length + topics().length }} resultados para “{{ query() }}”</p>
-			@for (app of apps(); track app.id) {
-				<div class="card">
-					<div class="row">
-						<lx-icon [name]="app.icon" [size]="18" />
-						<strong class="grow">{{ app.title }}</strong>
-						<button type="button" class="btn" data-size="small" (click)="open(app)">Abrir app</button>
-					</div>
-					<p class="muted small">{{ app.summary }}</p>
-				</div>
-			}
-			@for (topic of topics(); track topic.id) {
-				<div class="card">
-					<strong>Ajuda: {{ topic.title }}</strong>
-					<p class="muted small">{{ topic.summary }}</p>
-				</div>
-			}
-		</div>
-	`,
-})
-export class BrowserSearchPage extends BrowserPage {
-	readonly applications = fromReactive(appList)
-	readonly wanted = computed(() => simplify(this.query()))
-	readonly apps = computed(() => this.applications().filter((app) => this.matches(app.title, app.summary, ...app.libraries)))
-	readonly topics = computed(() => HELP_TOPICS.filter((topic) => this.matches(topic.title, topic.summary)))
-	readonly open = openApp
-
-	matches(...texts: readonly string[]): boolean {
-		return simplify(texts.join(' ')).includes(this.wanted())
 	}
 }
 
@@ -339,6 +296,7 @@ const parseUrl = (address: string) => (URL.canParse(address) ? new URL(address) 
 
 @Component({
 	selector: 'lx-browser-external',
+	host: { style: 'display: contents' },
 	imports: [IconView, NgTemplateOutlet, SandboxFrameView, TextFieldView],
 	changeDetection: ChangeDetectionStrategy.OnPush,
 	template: `
@@ -346,12 +304,12 @@ const parseUrl = (address: string) => (URL.canParse(address) ? new URL(address) 
 			<a class="btn" [href]="address()" target="_blank" rel="noopener noreferrer"><lx-icon name="ExternalLink" [size]="16" /> Abrir em outra aba</a>
 		</ng-template>
 		@if (opened() && !needsVideo()) {
-			<div class="grid">
+			<div [class]="player() === null ? 'browser-site' : 'grid'">
 				<div class="row">
 					<ng-container [ngTemplateOutlet]="openOutside" />
 					<button type="button" class="btn" (click)="opened.set(false)">Descarregar</button>
 				</div>
-				<div style="width: 100%; aspect-ratio: 16 / 9; min-height: 320px">
+				<div style="width: 100%; min-height: 320px" [style.aspect-ratio]="player() === null ? null : '16 / 9'">
 					<lx-sandbox-frame [source]="source()" [frameTitle]="address()" [sandbox]="sandbox()" allow="autoplay; encrypted-media; fullscreen; picture-in-picture" frameStyle="width: 100%; height: 100%; border: 0; border-radius: var(--radius); background: #fff" />
 				</div>
 			</div>
@@ -386,7 +344,7 @@ const parseUrl = (address: string) => (URL.canParse(address) ? new URL(address) 
 export class BrowserExternalPage extends BrowserPage {
 	readonly link = new TextField<unknown>({})
 	readonly typedLink = fromReactive(this.link.value)
-	readonly opened = signal(false)
+	readonly opened = linkedSignal(() => opensInside(this.address()))
 	readonly url = computed(() => parseUrl(this.address()))
 	readonly player = computed(() => (this.url() === null ? null : youTubePlayer(this.url()!)))
 	readonly youTube = computed(() => this.url() !== null && isYouTube(this.url()!))

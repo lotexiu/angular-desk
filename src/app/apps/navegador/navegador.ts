@@ -6,7 +6,8 @@ import { computed as reactiveComputed, IdUtils, signal, Tabs, TextField, ValueHi
 import { HOME_ADDRESS, normalizeAddress, parseAddress } from '@lotexiu/atlas/apps/navegador/address'
 import { TextFieldView } from '../../ui/controls'
 import { IconView } from '../../ui/icon'
-import { BrowserExternalPage, BrowserHomePage, BrowserInputsPage, BrowserMissingPage, BrowserSearchPage, BrowserShopPage, BrowserTravelPage } from './pages'
+import { BrowserExternalPage, BrowserHomePage, BrowserInputsPage, BrowserMissingPage, BrowserShopPage, BrowserTravelPage } from './pages'
+import { BrowserSearchPage } from './search-page'
 
 type TPage = { readonly title: string; readonly icon: string; readonly view: Type<unknown> }
 type TTab = { readonly id: string; readonly history: ValueHistory<string> }

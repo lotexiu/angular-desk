@@ -17,7 +17,7 @@ import { LxAutofocus } from '../../ui/bindings'
 			</div>
 			<div class="terminal-line">
 				<span class="terminal-prompt">{{ prompt() }}</span>
-				<input #field lxAutofocus aria-label="Comando" autocomplete="off" autocapitalize="off" spellcheck="false" [value]="text()" (input)="type(field.value)" (keydown)="handleKey($event)" />
+				<input #field data-window-keys lxAutofocus aria-label="Comando" autocomplete="off" autocapitalize="off" spellcheck="false" [value]="text()" (input)="type(field.value)" (keydown)="handleKey($event)" />
 			</div>
 		</div>
 	`,

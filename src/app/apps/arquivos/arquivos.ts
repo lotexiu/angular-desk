@@ -229,7 +229,7 @@ export class FilesToolbarView {
 						</span>
 					}
 				</div>
-				<div class="files-list" role="listbox" aria-label="Arquivos" aria-multiselectable="true" tabindex="0" [attr.data-layout]="asList() ? 'list' : 'grid'" [lxDropFolder]="here()" (click)="clearSelection()" (keydown)="handleKey($event)" (contextmenu)="openMenu($event)">
+				<div data-window-keys class="files-list" role="listbox" aria-label="Arquivos" aria-multiselectable="true" tabindex="0" [attr.data-layout]="asList() ? 'list' : 'grid'" [lxDropFolder]="here()" (click)="clearSelection()" (keydown)="handleKey($event)" (contextmenu)="openMenu($event)">
 					@for (entry of shown(); track entry.id) {
 						<lx-entry [entry]="entry" />
 					} @empty {

@@ -1,8 +1,8 @@
 import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core'
 import type { OnDestroy } from '@angular/core'
 import { fromReactive } from '@lotexiu/angular'
-import { customBindings, restoreBindings } from '@lotexiu/atlas/core/key-bindings'
-import { keyProblem, keyQuery, recordingAction, shownKeyGroups, startRecording, leaveKeysGuide } from '@lotexiu/atlas/shell/key-shortcuts'
+import { customBindings } from '@lotexiu/atlas/core/key-bindings'
+import { keyProblem, keyQuery, recordingAction, shownKeyGroups, restoreKeys, startRecording, leaveKeysGuide } from '@lotexiu/atlas/shell/key-shortcuts'
 import type { TKeyRow } from '@lotexiu/atlas/shell/key-shortcuts'
 import { LxAutofocus } from './bindings'
 
@@ -96,7 +96,7 @@ export class KeysGuideView implements OnDestroy {
 	readonly bindings = fromReactive(customBindings)
 	readonly changed = computed(() => Object.keys(this.bindings()).length > 0)
 	readonly hint = computed(() => this.problem() ?? (this.recording() === undefined ? 'Clique numa combinação com borda para trocar.' : 'Esc desiste, Backspace remove o atalho.'))
-	readonly restore = restoreBindings
+	readonly restore = restoreKeys
 
 	ngOnDestroy(): void {
 		leaveKeysGuide()

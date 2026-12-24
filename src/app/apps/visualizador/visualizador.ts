@@ -104,7 +104,7 @@ export class MinimapView {
 				</div>
 			</div>
 			<div style="position: relative; margin: var(--gap); min-height: 0; border: var(--border-width) solid var(--outline); border-radius: var(--radius); overflow: hidden; background: var(--surface)">
-				<div #viewport role="application" aria-label="Mapa" [lxPanZoom]="view" [lxPart]="view" partName="root" [lxKeys]="view" style="position: absolute; inset: 0; overflow: hidden; cursor: grab; outline: none">
+				<div #viewport data-window-keys role="application" aria-label="Mapa" [lxPanZoom]="view" [lxPart]="view" partName="root" [lxKeys]="view" style="position: absolute; inset: 0; overflow: hidden; cursor: grab; outline: none">
 					<div [style.width.px]="mapWidth" [style.height.px]="mapHeight" [style.transform]="transformText()" style="transform-origin: 0 0; position: absolute; will-change: transform">
 						<canvas #terrain [style.width.px]="mapWidth" [style.height.px]="mapHeight" style="display: block"></canvas>
 						@for (place of places(); track place.name) {

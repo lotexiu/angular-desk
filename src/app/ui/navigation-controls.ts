@@ -61,13 +61,17 @@ export class TabsView {
 	imports: [LxPart],
 	changeDetection: ChangeDetectionStrategy.OnPush,
 	template: `
+		@if (separated()) {
+			<div role="separator" class="menu-separator"></div>
+		}
 		<div class="option" style="white-space: nowrap" [lxPart]="control()" partName="item" [partKey]="itemKey()" [style.opacity]="disabled() ? 0.45 : 1" (pointerenter)="control().hover(itemKey())" (click)="control().activate(itemKey())">{{ label() }}</div>
 	`,
 })
-export class MenuEntryView {
-	readonly control = input.required<Menu<unknown, string>>()
+export class MenuEntryView<TItem> {
+	readonly control = input.required<Menu<TItem, string>>()
 	readonly itemKey = input.required<string>()
 	readonly label = input.required<string>()
+	readonly separated = input<boolean | undefined>(false)
 	readonly disabled = track(this.control, (control) => control.parts.item(this.itemKey())['aria-disabled'] === 'true')
 }
 

@@ -17,7 +17,7 @@ const CANVAS = { width: 520, height: 300 }
 	changeDetection: ChangeDetectionStrategy.OnPush,
 	host: { '(keydown)': 'handleKey($event)', style: 'display: contents' },
 	template: `
-		<div class="page" tabindex="-1" style="outline: none">
+		<div data-window-keys class="page" tabindex="-1" style="outline: none">
 			<lx-page-header title="Histórico" summary="Clique no quadro para desenhar. O ValueHistory guarda cada estado: desfazer e refazer andam pela linha do tempo, e desenhar depois de desfazer descarta o que seria refeito. Com o foco nesta janela, Ctrl+Z desfaz e Ctrl+Y ou Ctrl+Shift+Z refazem." />
 			<div class="row">
 				@for (option of kinds; track option.kind) {

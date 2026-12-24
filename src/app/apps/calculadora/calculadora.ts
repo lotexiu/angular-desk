@@ -18,7 +18,7 @@ import { LxAutofocus } from '../../ui/bindings'
 				}
 			</div>
 			<div class="calculator-screen">
-				<input #field lxAutofocus class="field" aria-label="Conta" autocomplete="off" [value]="text()" (input)="type(field.value)" (keydown)="handleKey($event)" />
+				<input #field data-window-keys lxAutofocus class="field" aria-label="Conta" autocomplete="off" [value]="text()" (input)="type(field.value)" (keydown)="handleKey($event)" />
 				<span class="small" role="status" [style.color]="problem() === undefined ? null : 'var(--danger)'">{{ problem() ?? preview() }}</span>
 			</div>
 			<div class="calculator-keys">

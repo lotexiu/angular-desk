@@ -31,7 +31,7 @@ import { IconView } from '../../ui/icon'
 				<button type="button" class="btn" data-size="small" data-icon aria-label="Mover para a lixeira" title="Mover para a lixeira" [disabled]="entry() === undefined" (click)="remove()"><lx-icon name="Trash2" /></button>
 			</div>
 			<div style="position: relative; display: grid; min-height: 0">
-				<div #stage class="images-stage" [lxPanZoom]="view" [lxPart]="view" partName="root" [attr.aria-label]="entry()?.name ?? 'Imagem'" (dblclick)="fit()" (keydown)="handleKey($event)">
+				<div #stage data-window-keys class="images-stage" [lxPanZoom]="view" [lxPart]="view" partName="root" [attr.aria-label]="entry()?.name ?? 'Imagem'" (dblclick)="fit()" (keydown)="handleKey($event)">
 					@if (entry() === undefined) {
 						<p class="empty">Nenhuma imagem por aqui. Tire uma foto na Câmera ou traga uma pelo app Arquivos.</p>
 					}
@@ -109,7 +109,7 @@ export class ImageViewerView {
 	}
 
 	handleKey(event: KeyboardEvent): void {
-		handleImageKey(event)
+		handleImageKey(event, this.view)
 		if (!event.defaultPrevented) this.view.keydown(event)
 	}
 }

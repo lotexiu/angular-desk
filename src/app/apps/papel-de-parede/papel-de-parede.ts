@@ -5,6 +5,7 @@ import type { TExtractedColor } from '@lotexiu/typescript'
 import { applySuggestedAccent, chooseWallpaperFile, clearWallpaper, suggestedAccent, suggestedMode, wallpaper, wallpaperAnalyzing, wallpaperBlur, wallpaperColors, wallpaperDim, wallpaperEnabled, wallpaperFit, wallpaperFollowing, wallpaperProblem } from '@lotexiu/atlas/core/wallpaper'
 import { chooseAccent, deskTheme, setMode } from '@lotexiu/atlas/themes/engine'
 import { RadioGroupView, SliderView, SwitchView } from '../../ui/controls'
+import { BackdropCardView } from '../configuracoes/backdrop-card'
 import { IconView } from '../../ui/icon'
 import { PageHeaderView } from '../../ui/page-header'
 
@@ -41,7 +42,7 @@ export class ColorSwatchesView {
 
 @Component({
 	selector: 'lx-wallpaper-lab',
-	imports: [ColorSwatchesView, IconView, PageHeaderView, RadioGroupView, SliderView, SwitchView],
+	imports: [BackdropCardView, ColorSwatchesView, IconView, PageHeaderView, RadioGroupView, SliderView, SwitchView],
 	changeDetection: ChangeDetectionStrategy.OnPush,
 	template: `
 		<div class="page">
@@ -73,6 +74,7 @@ export class ColorSwatchesView {
 				<div class="row"><span class="small" style="width: 160px">Desfoque</span><div class="grow"><lx-slider [control]="blur" label="Desfoque" /></div></div>
 				<div class="row"><span class="small" style="width: 160px">Ajuste</span><lx-radio-group [control]="fit" label="Ajuste" /></div>
 			</div>
+			<lx-backdrop-card />
 			<div class="card">
 				<h3>Cores do arquivo</h3>
 				@if (analyzing()) {

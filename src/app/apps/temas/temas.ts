@@ -1,4 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, DestroyRef, effect, ElementRef, inject, input, viewChild } from '@angular/core'
+import { BackdropCardView } from '../configuracoes/backdrop-card'
 import { fromReactive } from '@lotexiu/angular'
 import { ColorUtils, Form, Slider, Switch, writable } from '@lotexiu/typescript'
 import type { TColor, ThemeStyle } from '@lotexiu/typescript'
@@ -132,7 +133,7 @@ export class AdjustmentsFormView {
 
 @Component({
 	selector: 'lx-themes',
-	imports: [StylePreviewView, SwitchView, SliderView, AccentPickerView, EffectPickerView, AdjustmentsFormView],
+	imports: [BackdropCardView, StylePreviewView, SwitchView, SliderView, AccentPickerView, EffectPickerView, AdjustmentsFormView],
 	changeDetection: ChangeDetectionStrategy.OnPush,
 	template: `
 		<div class="page">
@@ -165,6 +166,7 @@ export class AdjustmentsFormView {
 					<button class="btn" data-size="small" (click)="openWallpaper()">Abrir o papel de parede</button>
 				</div>
 			</div>
+			<lx-backdrop-card />
 			<div class="card">
 				<h3>Efeito do mouse (física)</h3>
 				<lx-effect-picker />
