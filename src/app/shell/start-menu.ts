@@ -5,12 +5,14 @@ import { APP_BY_ID, appList } from '@lotexiu/atlas/apps/registry'
 import { openContextMenu } from '@lotexiu/atlas/core/context-menu'
 import { openAnotherWindow, openApp } from '@lotexiu/atlas/core/desk'
 import { anotherWindowActions } from '@lotexiu/atlas/shell/actions'
-import { lockScreen } from '@lotexiu/atlas/core/lock'
+import { openPowerMenu } from '@lotexiu/atlas/shell/power-menu'
+import { account } from '@lotexiu/atlas/system/account'
 import type { TPanelPosition } from '@lotexiu/atlas/core/panel'
 import { addShortcut } from '@lotexiu/atlas/core/shortcuts'
 import { CATEGORY_LABELS } from '@lotexiu/atlas/core/types'
 import type { TAppCategory, TAppDefinition } from '@lotexiu/atlas/core/types'
 import { deskArea } from '@lotexiu/atlas/core/viewport'
+import { AvatarView } from '../ui/avatar'
 import { LxAutofocus } from '../ui/bindings'
 import { IconView } from '../ui/icon'
 import { PopoverView } from '../ui/overlay-controls'
@@ -21,7 +23,7 @@ const normalize = (text: string) => StringUtils.noAccent(text).toLowerCase()
 
 @Component({
 	selector: 'lx-start-menu',
-	imports: [PopoverView, IconView, LxAutofocus],
+	imports: [PopoverView, IconView, LxAutofocus, AvatarView],
 	changeDetection: ChangeDetectionStrategy.OnPush,
 	template: `
 		<lx-popover [control]="control()" triggerName="Menu de aplicativos" triggerClass="btn start-button">
@@ -44,10 +46,11 @@ const normalize = (text: string) => StringUtils.noAccent(text).toLowerCase()
 						<p class="muted small">Nada encontrado.</p>
 					}
 				</div>
-				<div class="row">
-					<button type="button" class="btn" data-size="small" (click)="launchById('configuracoes')"><lx-icon name="Settings" [size]="14" /> Configurações</button>
-					<button type="button" class="btn" data-size="small" (click)="launchById('feedback')"><lx-icon name="MessageSquarePlus" [size]="14" /> Feedback</button>
-					<button type="button" class="btn" data-size="small" (click)="lock()"><lx-icon name="Lock" [size]="14" /> Bloquear</button>
+				<div class="start-menu-foot">
+					<button type="button" class="start-menu-person" title="Sua conta" (click)="launchById('configuracoes')"><lx-avatar /><span>{{ current().name }}</span></button>
+					<button type="button" class="btn" data-size="small" data-icon aria-label="Enviar feedback" title="Enviar feedback" (click)="launchById('feedback')"><lx-icon name="MessageSquarePlus" /></button>
+					<button type="button" class="btn" data-size="small" data-icon aria-label="Configurações" title="Configurações" (click)="launchById('configuracoes')"><lx-icon name="Settings" /></button>
+					<button type="button" class="btn power-menu-button" data-size="small" data-icon aria-label="Energia" title="Bloquear, sair, suspender, reiniciar ou desligar" aria-haspopup="menu" (click)="openPower($event)"><lx-icon name="Power" /></button>
 				</div>
 			</div>
 		</lx-popover>
@@ -56,6 +59,7 @@ const normalize = (text: string) => StringUtils.noAccent(text).toLowerCase()
 export class StartMenuView {
 	readonly position = input.required<TPanelPosition>()
 	readonly categoryLabels = CATEGORY_LABELS
+	readonly current = fromReactive(account)
 	readonly query = signal('')
 	readonly apps = fromReactive(appList)
 	readonly control = computed(() => new Popover({ placement: PLACEMENTS[this.position()], offset: 10 }))
@@ -91,9 +95,8 @@ export class StartMenuView {
 		if (app !== undefined) this.launch(app)
 	}
 
-	lock(): void {
-		this.control().hide()
-		lockScreen()
+	openPower(event: MouseEvent): void {
+		openPowerMenu(event, () => this.control().hide())
 	}
 
 	openItemMenu(event: MouseEvent, app: TAppDefinition): void {

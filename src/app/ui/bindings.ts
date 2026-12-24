@@ -1,6 +1,6 @@
 import { Directive, effect, ElementRef, inject, input } from '@angular/core'
 import type { WritableSignal } from '@angular/core'
-import type { OnInit } from '@angular/core'
+import type { OnDestroy, OnInit } from '@angular/core'
 import type { Signal } from '@angular/core'
 import { GestureUtils, PointerUtils, ScrollUtils } from '@lotexiu/dom'
 import type { LayerStack, PanZoom, Virtualizer } from '@lotexiu/typescript'
@@ -8,11 +8,15 @@ import type { LayerStack, PanZoom, Virtualizer } from '@lotexiu/typescript'
 type TLayerOwner = { readonly id: string; readonly layers: LayerStack }
 
 @Directive({ selector: '[lxPortal]' })
-export class LxPortal implements OnInit {
+export class LxPortal implements OnInit, OnDestroy {
 	readonly #element = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement
 
 	ngOnInit(): void {
 		document.body.appendChild(this.#element)
+	}
+
+	ngOnDestroy(): void {
+		this.#element.remove()
 	}
 }
 

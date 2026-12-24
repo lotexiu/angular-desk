@@ -1,6 +1,5 @@
-import { ChangeDetectionStrategy, Component, input } from '@angular/core'
+import { ChangeDetectionStrategy, Component } from '@angular/core'
 import { RadioGroup, Slider, Switch, writable } from '@lotexiu/typescript'
-import { lockScreen } from '@lotexiu/atlas/core/lock'
 import { doNotDisturb, notify } from '@lotexiu/atlas/core/notifications'
 import { CURSOR_CHOICES, cursorChoice, PANEL_ALIGNMENTS, PANEL_POSITIONS, PANEL_SIZE, panelAlignment, panelAutoHide, panelFitContent, panelFloating, panelFrameRate, panelLabels, panelPosition, panelSize } from '@lotexiu/atlas/core/panel'
 import { alignShortcuts, ICON_FLOWS, ICON_SIZE_KEYS, restoreDefaultShortcuts, shortcutFlow, shortcutIconSize, shortcutSnap } from '@lotexiu/atlas/core/shortcuts'
@@ -11,6 +10,9 @@ import { soundsEnabled } from '@lotexiu/atlas/core/sounds'
 import { RadioGroupView, SliderView, SwitchView } from '../../ui/controls'
 import { IconView } from '../../ui/icon'
 import { PageHeaderView } from '../../ui/page-header'
+import { AccountCardView } from './account-card'
+import { EnergyCardView } from './energy-card'
+import { SettingView } from './setting'
 
 const LABELS: Readonly<Record<string, string>> = {
 	bottom: 'Embaixo',
@@ -32,27 +34,15 @@ const LABELS: Readonly<Record<string, string>> = {
 const labelOf = (key: string) => LABELS[key]
 
 @Component({
-	selector: 'lx-setting',
-	changeDetection: ChangeDetectionStrategy.OnPush,
-	template: `
-		<div class="row">
-			<span class="small settings-label">{{ label() }}</span>
-			<div class="grow"><ng-content /></div>
-		</div>
-	`,
-})
-export class SettingView {
-	readonly label = input.required<string>()
-}
-
-@Component({
 	selector: 'lx-settings-lab',
-	imports: [PageHeaderView, SettingView, RadioGroupView, SliderView, SwitchView, IconView],
+	imports: [PageHeaderView, AccountCardView, EnergyCardView, SettingView, RadioGroupView, SliderView, SwitchView, IconView],
 	changeDetection: ChangeDetectionStrategy.OnPush,
 	template: `
 		<div class="page">
 			<lx-page-header title="Configurações" summary="Cada opção é um signal guardado no navegador; os controles headless escrevem direto nele e a mesa reage." />
 			<div class="settings-columns">
+			<lx-account-card />
+			<lx-energy-card />
 			<div class="card">
 				<h3>Painel</h3>
 				<lx-setting label="Posição"><lx-radio-group [control]="position" /></lx-setting>
@@ -89,7 +79,6 @@ export class SettingView {
 				<lx-setting label="Reabrir janelas"><lx-switch [control]="reopen" label="Reabrir as janelas ao voltar" /></lx-setting>
 				<p class="muted small">Guarda posição, tamanho e área das janelas; o conteúdo delas não.</p>
 				<div class="row">
-					<button type="button" class="btn" (click)="lock()"><lx-icon name="Lock" /> Bloquear tela</button>
 					<button type="button" class="btn" (click)="restoreShortcuts()">Restaurar atalhos padrão</button>
 				</div>
 			</div>
@@ -120,10 +109,6 @@ export class SettingsLabView {
 
 	testNotification(): void {
 		notify('Teste', 'É assim que uma notificação aparece.')
-	}
-
-	lock(): void {
-		lockScreen()
 	}
 
 	restoreShortcuts(): void {

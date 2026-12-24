@@ -4,7 +4,7 @@ import { fromReactive, LxPart, track } from '@lotexiu/angular'
 import { GestureUtils } from '@lotexiu/dom'
 import type { TManagedWindow, TResizeDirection } from '@lotexiu/typescript'
 import { openHelpTopic } from '@lotexiu/atlas/apps/help/state'
-import { desk, windowDesk } from '@lotexiu/atlas/core/desk'
+import { desk, stackingOf, windowDesk } from '@lotexiu/atlas/core/desk'
 import { connectWindowElement } from '@lotexiu/atlas/shell/window-element'
 import { observeWindowUpdates } from '@lotexiu/atlas/core/window-updates'
 import { liveBlurLimit } from '@lotexiu/atlas/core/quality'
@@ -90,7 +90,7 @@ export class WindowView {
 	readonly state = track(this.managed, (managed) => managed.frame.state())
 	readonly maximized = computed(() => this.state() === 'maximized')
 	readonly active = track(this.managed, (managed) => windowDesk.active()?.id === managed.id)
-	readonly layer = track(this.managed, (managed) => desk.layerOf(managed.id))
+	readonly layer = track(this.managed, (managed) => stackingOf(managed.id))
 	readonly windowsAbove = track(this.managed, (managed) => windowDesk.visibleHere().filter((other) => desk.layerOf(other.id) > desk.layerOf(managed.id)).length)
 	readonly away = track(this.managed, (managed) => windowDesk.workspaceOf(managed.id) !== windowDesk.workspace())
 	readonly liveLimit = fromReactive(liveBlurLimit)

@@ -18,6 +18,7 @@ import { RadioGroupView } from '../ui/controls'
 import { IconView } from '../ui/icon'
 import { ClockPopupView } from './clock-popup'
 import { NotificationBellView } from './notifications'
+import { QuickSettingsView } from './quick-settings'
 import { StartMenuView } from './start-menu'
 
 @Component({
@@ -74,7 +75,7 @@ export class FrameRateView {
 
 @Component({
 	selector: 'lx-taskbar',
-	imports: [TaskButtonView, FrameRateView, RadioGroupView, StartMenuView, ClockPopupView, NotificationBellView, IconView],
+	imports: [TaskButtonView, FrameRateView, RadioGroupView, StartMenuView, ClockPopupView, NotificationBellView, QuickSettingsView, IconView],
 	changeDetection: ChangeDetectionStrategy.OnPush,
 	template: `
 		<footer
@@ -111,6 +112,7 @@ export class FrameRateView {
 					<button type="button" class="btn" data-icon aria-label="Abrir temas" title="Temas" (click)="openThemes()"><lx-icon name="Palette" /></button>
 					<button type="button" class="btn" data-icon [attr.aria-label]="mode() === 'dark' ? 'Usar modo claro' : 'Usar modo escuro'" title="Claro / escuro" (click)="toggleMode()"><lx-icon [name]="mode() === 'dark' ? 'Sun' : 'Moon'" /></button>
 					<lx-notification-bell [position]="position()" />
+					<lx-quick-settings [position]="position()" />
 					<lx-clock-popup [position]="position()" />
 					<button type="button" class="btn" data-icon aria-label="Mostrar a área de trabalho" title="Mostrar a área de trabalho" (click)="showDesktop()"><lx-icon name="Monitor" /></button>
 				</div>

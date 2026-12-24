@@ -3,15 +3,15 @@ import { fromReactive, LxKeys, LxPart, track } from '@lotexiu/angular'
 import { Menu } from '@lotexiu/typescript'
 import { closeContextMenu, contextMenu, contextMenuPosition } from '@lotexiu/atlas/core/context-menu'
 import type { TContextMenuState } from '@lotexiu/atlas/core/context-menu'
-import { bindLayer, bindOutsidePointer } from '../ui/bindings'
+import { bindLayer, bindOutsidePointer, LxPortal } from '../ui/bindings'
 import { MenuEntryView } from '../ui/navigation-controls'
 
 @Component({
 	selector: 'lx-open-context-menu',
-	imports: [LxPart, LxKeys, MenuEntryView],
+	imports: [LxPart, LxKeys, LxPortal, MenuEntryView],
 	changeDetection: ChangeDetectionStrategy.OnPush,
 	template: `
-		<div #root class="popup" tabindex="-1" [lxPart]="control()" partName="menu" [lxKeys]="control()" [style.left.px]="position().x" [style.top.px]="position().y" (contextmenu)="$event.preventDefault()">
+		<div #root lxPortal class="popup" tabindex="-1" [lxPart]="control()" partName="menu" [lxKeys]="control()" [style.left.px]="position().x" [style.top.px]="position().y" (contextmenu)="$event.preventDefault()">
 			@for (entry of entries(); track entry.key) {
 				<lx-menu-entry [control]="control()" [itemKey]="entry.key" [label]="entry.label" />
 			}

@@ -23,6 +23,12 @@ import { BrowserLabView } from './navegador/navegador'
 import { AppCreatorView } from './criador/criador'
 import { EqualizerLabView } from './equalizador/equalizador'
 import { VitrineView } from './vitrine/vitrine'
+import { FileExplorerView } from './arquivos/arquivos'
+import { NotepadView } from './bloco-de-notas/bloco-de-notas'
+import { CalculatorView } from './calculadora/calculadora'
+import { CameraView } from './camera/camera'
+import { ImageViewerView } from './imagens/imagens'
+import { TerminalView } from './terminal/terminal'
 
 export const APP_COMPONENTS = new Map<string, Type<unknown>>([
 	['vitrine', VitrineView],
@@ -49,4 +55,10 @@ export const APP_COMPONENTS = new Map<string, Type<unknown>>([
 	['navegador', BrowserLabView],
 	['criador', AppCreatorView],
 	['equalizador', EqualizerLabView],
+	['arquivos', FileExplorerView],
+	['bloco-de-notas', NotepadView],
+	['calculadora', CalculatorView],
+	['camera', CameraView],
+	['imagens', ImageViewerView],
+	['terminal', TerminalView],
 ])

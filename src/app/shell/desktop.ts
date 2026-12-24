@@ -10,11 +10,12 @@ import { installWindowKeys } from '@lotexiu/atlas/shell/window-keys'
 import { BackdropView } from './backdrop'
 import { ContextMenuHostView } from './context-menu-host'
 import { DesktopIconsView } from './desktop-icons'
-import { LockScreenView } from './lock-screen'
+import { LauncherView } from './launcher'
 import { NotificationToastsView } from './notifications'
 import { PhysicsLayerView } from './physics-layer'
 import { ShortcutDialogView } from './shortcut-dialog'
 import { SnapPreviewView } from './snap-preview'
+import { SystemScreenView } from './system-screen'
 import { TaskbarView } from './taskbar'
 import { WallpaperLayerView } from './wallpaper-layer'
 import { WindowOverviewView } from './window-overview'
@@ -27,7 +28,7 @@ const SHEEN_STYLE = 'glass'
 
 @Component({
 	selector: 'lx-desktop',
-	imports: [BackdropView, WallpaperLayerView, DesktopIconsView, WindowView, TaskbarView, ShortcutDialogView, ContextMenuHostView, NotificationToastsView, LockScreenView, PhysicsLayerView, SnapPreviewView, WindowOverviewView, WindowSwitcherView],
+	imports: [BackdropView, WallpaperLayerView, DesktopIconsView, WindowView, TaskbarView, ShortcutDialogView, ContextMenuHostView, NotificationToastsView, LauncherView, SystemScreenView, PhysicsLayerView, SnapPreviewView, WindowOverviewView, WindowSwitcherView],
 	changeDetection: ChangeDetectionStrategy.OnPush,
 	template: `
 		<div class="desk">
@@ -50,7 +51,8 @@ const SHEEN_STYLE = 'glass'
 			<lx-window-switcher />
 			<lx-context-menu-host />
 			<lx-notification-toasts />
-			<lx-lock-screen />
+			<lx-launcher />
+			<lx-system-screen />
 		</div>
 	`,
 })
