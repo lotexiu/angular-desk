@@ -17,6 +17,8 @@ import { SettingView } from './setting'
 		<lx-setting label="Janela maximizada"><lx-radio-group [control]="controls.covered" label="Com uma janela maximizada" /></lx-setting>
 		<lx-setting label="Navegador sem foco"><lx-radio-group [control]="controls.away" label="Com o navegador sem foco" /></lx-setting>
 		<lx-setting label="Aliviar se travar"><lx-switch [control]="controls.adapts" label="Reduzir o fundo quando a mesa perde quadros" /></lx-setting>
+		<lx-setting label="Som do fundo"><lx-switch [control]="controls.sound" label="Tocar o som do fundo" /></lx-setting>
+		<lx-setting label="Volume do fundo"><lx-slider [control]="controls.volume" label="Volume do som do fundo" /></lx-setting>
 		<p class="muted small">{{ summary() }}</p>
 	`,
 })
