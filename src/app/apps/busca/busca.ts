@@ -30,7 +30,7 @@ type TPiece = { readonly text: string; readonly patternId?: number }
 					<span class="badge">{{ result().matches.length }} ocorrências em {{ result().milliseconds.toFixed(3) }} ms</span>
 				</div>
 			</div>
-			<div class="card" style="line-height: 1.8">
+			<div class="card" style="display: block; line-height: 1.8">
 				@for (piece of pieces(); track $index) {
 					@if (piece.patternId === undefined) {
 						<span>{{ piece.text }}</span>

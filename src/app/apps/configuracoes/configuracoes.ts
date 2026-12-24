@@ -11,6 +11,7 @@ import { RadioGroupView, SliderView, SwitchView } from '../../ui/controls'
 import { IconView } from '../../ui/icon'
 import { PageHeaderView } from '../../ui/page-header'
 import { AccountCardView } from './account-card'
+import { BackdropCardView } from './backdrop-card'
 import { EnergyCardView } from './energy-card'
 import { SettingView } from './setting'
 
@@ -35,7 +36,7 @@ const labelOf = (key: string) => LABELS[key]
 
 @Component({
 	selector: 'lx-settings-lab',
-	imports: [PageHeaderView, AccountCardView, EnergyCardView, SettingView, RadioGroupView, SliderView, SwitchView, IconView],
+	imports: [PageHeaderView, AccountCardView, EnergyCardView, BackdropCardView, SettingView, RadioGroupView, SliderView, SwitchView, IconView],
 	changeDetection: ChangeDetectionStrategy.OnPush,
 	template: `
 		<div class="page">
@@ -43,6 +44,7 @@ const labelOf = (key: string) => LABELS[key]
 			<div class="settings-columns">
 			<lx-account-card />
 			<lx-energy-card />
+			<lx-backdrop-card />
 			<div class="card">
 				<h3>Painel</h3>
 				<lx-setting label="Posição"><lx-radio-group [control]="position" /></lx-setting>

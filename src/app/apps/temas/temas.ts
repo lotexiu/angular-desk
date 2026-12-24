@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, DestroyRef, effect, ElementRef, inject, input, viewChild } from '@angular/core'
 import { fromReactive } from '@lotexiu/angular'
-import { ColorUtils, Form, Slider, Switch, Theme, writable } from '@lotexiu/typescript'
+import { ColorUtils, Form, Slider, Switch, writable } from '@lotexiu/typescript'
 import type { TColor, ThemeStyle } from '@lotexiu/typescript'
 import { APP_BY_ID } from '@lotexiu/atlas/apps/registry'
 import { openApp } from '@lotexiu/atlas/core/desk'
@@ -8,8 +8,6 @@ import { chooseEffect, EFFECT_CHOICES, mouseEffect, NO_EFFECT } from '@lotexiu/a
 import { chooseAccent, deskTheme, selectStyle, setMode, styleInfos } from '@lotexiu/atlas/themes/engine'
 import { DESK_STYLES } from '@lotexiu/atlas/themes/styles/definitions'
 import { FormControlView, SliderView, SwitchView } from '../../ui/controls'
-import { IconView } from '../../ui/icon'
-import type { TStyleInfo } from '@lotexiu/atlas/themes/types'
 import { INITIAL_PREVIEW_COUNT, mountPreview, PREVIEW_HEIGHT } from '@lotexiu/atlas/apps/temas/preview'
 import { createProgressiveCount } from '@lotexiu/atlas/ui/progressive-count'
 
@@ -93,43 +91,17 @@ export class EffectPickerView {
 
 @Component({
 	selector: 'lx-style-preview',
-	imports: [IconView],
 	changeDetection: ChangeDetectionStrategy.OnPush,
-	template: `
-		<div
-			#host
-			class="style-preview"
-			[attr.data-style]="style().name"
-			[attr.data-mode]="mode()"
-			data-animated="false"
-			[style]="containerStyle()"
-		>
-			<div class="preview-backdrop"></div>
-			<div class="window" style="left: 18px; top: 22px; right: 18px; bottom: 20px" [style.font-family]="tokens()['font']" data-active="">
-				<div class="preview-frame" style="display: contents"></div>
-				<div class="titlebar" style="cursor: default"><span class="window-title"><lx-icon name="Folder" [size]="14" /> Janela</span></div>
-				<div class="window-body" style="padding: 8px; display: flex; gap: 6px; align-items: center">
-					<span class="btn" data-kind="primary" data-size="small"><lx-icon name="Sparkles" [size]="12" /> Ação</span>
-					<span class="btn" data-size="small">Outra</span>
-					<span class="badge">badge</span>
-				</div>
-			</div>
-		</div>
-	`,
+	template: `<div #host aria-hidden="true" [style.height.px]="height"></div>`,
 })
 export class StylePreviewView {
-	readonly host = viewChild.required<ElementRef<HTMLElement>>('host')
 	readonly style = input.required<ThemeStyle>()
+	readonly height = PREVIEW_HEIGHT
 	readonly mode = fromReactive(deskTheme.mode)
-	readonly tokens = computed(() => new Theme<ThemeStyle>({ style: this.style(), mode: this.mode() }).tokens() as Record<string, string>)
-	readonly containerStyle = computed(() => {
-		const tokens = this.tokens()
-		const variables = Object.entries(tokens).map(([name, value]) => `--${name}: ${value}`).join('; ')
-		return `${variables}; height: ${PREVIEW_HEIGHT}px; background: ${tokens['bg']}; border-radius: var(--radius); font-family: ${tokens['font']}`
-	})
+	readonly host = viewChild.required<ElementRef<HTMLElement>>('host')
 
 	constructor() {
-		effect((onCleanup) => onCleanup(mountPreview(this.host().nativeElement, this.style().components as TStyleInfo, this.mode())))
+		effect((onCleanup) => onCleanup(mountPreview(this.host().nativeElement, this.style(), this.mode())))
 	}
 }
 

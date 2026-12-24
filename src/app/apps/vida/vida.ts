@@ -39,8 +39,10 @@ function countNeighbors(cells: ArrayLike<number>, column: number, row: number): 
 				<button class="btn" data-size="small" (click)="fillRandom()"><lx-icon name="Shuffle" [size]="14" /> Aleatório</button>
 				<button class="btn" data-size="small" (click)="placeGlider()">Planador</button>
 				<button class="btn" data-size="small" (click)="clear()"><lx-icon name="Eraser" [size]="14" /> Limpar</button>
-				<span class="small muted">intervalo</span>
-				<div style="width: 160px"><lx-slider [control]="speed" label="Intervalo entre gerações" /></div>
+				<div class="row" style="flex-wrap: nowrap">
+					<span class="small muted">intervalo</span>
+					<div style="width: 160px"><lx-slider [control]="speed" label="Intervalo entre gerações" /></div>
+				</div>
 				<span class="badge">geração {{ generationValue() }}</span>
 				<span class="badge" data-tone="success">{{ latestPopulation() ?? 0 }} vivas</span>
 			</div>

@@ -42,7 +42,7 @@ const GAUGE_LABELS: Readonly<Record<string, { offset: number; label: string }>> 
 					@if (entry().id === 'tempo-real') {
 						<button class="btn" data-size="small" (click)="running.set(!running())">{{ running() ? 'pausar' : 'continuar' }}</button>
 					} @else {
-						<div class="row" style="width: 240px"><span class="small muted">dados</span><lx-slider [control]="seed" label="Semente dos dados" /></div>
+						<div class="row" style="width: 240px; flex-wrap: nowrap"><span class="small muted">dados</span><lx-slider [control]="seed" label="Semente dos dados" /></div>
 					}
 				</div>
 				<div class="card">

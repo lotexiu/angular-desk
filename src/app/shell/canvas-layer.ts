@@ -5,6 +5,7 @@ import type { TCanvasMount } from '@lotexiu/dom'
 import { reportRender } from '@lotexiu/atlas/core/threads'
 import { PROGRAMS } from '@lotexiu/atlas/render/programs/registry'
 import { deskTheme } from '@lotexiu/atlas/themes/engine'
+import { backdropPace } from '@lotexiu/atlas/render/backdrop-pace'
 import { createRenderWorker } from '@lotexiu/atlas/render/create-worker'
 
 @Component({
@@ -22,6 +23,7 @@ export class CanvasLayerView {
 	readonly container = viewChild.required<ElementRef<HTMLDivElement>>('container')
 	readonly adjustments = fromReactive(deskTheme.activeAdjustments)
 	readonly mode = fromReactive(deskTheme.mode)
+	readonly pace = fromReactive(backdropPace)
 	#renderer: TCanvasMount | undefined
 
 	constructor() {
@@ -38,6 +40,7 @@ export class CanvasLayerView {
 				interactive,
 				animated: this.adjustments().animated !== false,
 				settings: { mode: untracked(this.mode) },
+				pace: layer === 'background' ? untracked(this.pace) : undefined,
 				onReport: (report) => reportRender.cost(layer, report),
 				onThread: (mode) => {
 					container.dataset['render'] = mode
@@ -53,6 +56,10 @@ export class CanvasLayerView {
 		})
 		effect(() => {
 			this.#renderer?.setAnimated(this.adjustments().animated !== false)
+		})
+		effect(() => {
+			const pace = this.pace()
+			if (this.layer() === 'background') untracked(() => this.#renderer?.setPace(pace))
 		})
 		effect(() => {
 			const mode = this.mode()

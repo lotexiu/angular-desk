@@ -6,10 +6,11 @@ import { HELP_BY_ID, HELP_TOPICS } from '../../framework'
 import { APP_BY_ID } from '@lotexiu/atlas/apps/registry'
 import { openApp } from '@lotexiu/atlas/core/desk'
 import { IconView } from '../../ui/icon'
+import { KeysGuideView } from '../../ui/keys-guide'
 
 @Component({
 	selector: 'lx-help',
-	imports: [IconView],
+	imports: [IconView, KeysGuideView],
 	changeDetection: ChangeDetectionStrategy.OnPush,
 	template: `
 		<div style="display: grid; grid-template-columns: minmax(170px, 230px) 1fr; height: 100%">
@@ -39,6 +40,9 @@ import { IconView } from '../../ui/icon'
 					}
 				</div>
 				<p class="muted">{{ topic().summary }}</p>
+				@if (topic().panel === 'keys') {
+					<lx-keys-guide />
+				}
 				@for (section of topic().sections; track $index) {
 					<section class="grid" style="gap: 8px">
 						@if (section.heading) {

@@ -14,7 +14,7 @@ const dateFormat = new Intl.DateTimeFormat('pt-BR', { dateStyle: 'short', timeSt
 
 @Directive({
 	selector: '[lxDropFolder]',
-	host: { '[attr.data-over]': "over() ? '' : null", '(dragover)': 'enter($event)', '(dragleave)': 'over.set(false)', '(drop)': 'receive($event)' },
+	host: { '[attr.data-drop-folder]': 'lxDropFolder() ?? null', '[attr.data-over]': "over() ? '' : null", '(dragover)': 'enter($event)', '(dragleave)': 'over.set(false)', '(drop)': 'receive($event)' },
 })
 export class LxDropFolder {
 	readonly lxDropFolder = input.required<string | undefined>()

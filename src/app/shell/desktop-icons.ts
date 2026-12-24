@@ -1,16 +1,15 @@
 import { ChangeDetectionStrategy, Component, computed, effect, ElementRef, input, output, signal, viewChild } from '@angular/core'
-import { fromReactive, LxPart } from '@lotexiu/angular'
+import { fromReactive, LxPart, track } from '@lotexiu/angular'
 import { PointerUtils } from '@lotexiu/dom'
 import { Drag, writable } from '@lotexiu/typescript'
-import { APP_BY_ID } from '@lotexiu/atlas/apps/registry'
 import { openContextMenu } from '@lotexiu/atlas/core/context-menu'
-import { openApp } from '@lotexiu/atlas/core/desk'
-import { openAppById } from '@lotexiu/atlas/shell/actions'
-import { lockScreen } from '@lotexiu/atlas/system/phase'
-import { shortcutDialog } from '@lotexiu/atlas/core/shortcut-dialog'
-import { alignShortcuts, arrangeShortcuts, iconCell, moveShortcuts, placedShortcuts, removeShortcuts, renameShortcut, restoreDefaultShortcuts, selectedShortcuts, settleShortcuts, shortcutInDirection, shortcutSnap } from '@lotexiu/atlas/core/shortcuts'
+import { folderOfIcon, followIconDrag, mountDesktopTarget, mountFolderTarget } from '@lotexiu/atlas/shell/desktop-drop'
+import { openShortcut, shortcutActions, shortcutEntry, shortcutIcon, surfaceActions } from '@lotexiu/atlas/shell/desktop-menus'
+import { breakableLabel } from '@lotexiu/atlas/core/label-breaks'
+import { iconCell, moveShortcuts, placedShortcuts, removeShortcuts, renameShortcut, selectedShortcuts, shortcutInDirection } from '@lotexiu/atlas/core/shortcuts'
 import type { TDirection, TIconCell, TShortcut } from '@lotexiu/atlas/core/shortcuts'
 import { deskArea } from '@lotexiu/atlas/core/viewport'
+import { FileThumbView } from '../ui/file-thumb'
 import { IconView } from '../ui/icon'
 
 const ICON_GAP = 6
@@ -18,15 +17,6 @@ const ICON_GAP = 6
 const DIRECTIONS: Readonly<Record<string, TDirection>> = { ArrowLeft: 'left', ArrowRight: 'right', ArrowUp: 'up', ArrowDown: 'down' }
 
 type TSelectionBox = { readonly startX: number; readonly startY: number; readonly endX: number; readonly endY: number }
-
-function openShortcut(shortcut: TShortcut): void {
-	if (shortcut.url !== undefined) {
-		window.open(shortcut.url, '_blank', 'noopener,noreferrer')
-		return
-	}
-	const app = shortcut.appId === undefined ? undefined : APP_BY_ID.get(shortcut.appId)
-	if (app !== undefined) openApp(app)
-}
 
 function touches(box: TSelectionBox, shortcut: TShortcut, cell: TIconCell): boolean {
 	const left = Math.min(box.startX, box.endX)
@@ -38,7 +28,7 @@ function touches(box: TSelectionBox, shortcut: TShortcut, cell: TIconCell): bool
 
 @Component({
 	selector: 'lx-desktop-icon',
-	imports: [LxPart, IconView],
+	imports: [LxPart, IconView, FileThumbView],
 	changeDetection: ChangeDetectionStrategy.OnPush,
 	template: `
 		<button
@@ -51,8 +41,9 @@ function touches(box: TSelectionBox, shortcut: TShortcut, cell: TIconCell): bool
 			[attr.data-shortcut-id]="shortcut().id"
 			[attr.aria-pressed]="selected()"
 			[style.translate]="shortcut().x + 'px ' + shortcut().y + 'px'"
-			[style.width.px]="cell().width"
+			[style.width.px]="cell().width - gap"
 			[style.height.px]="cell().height - gap"
+			[style.--icon-glyph]="cell().glyph + 'px'"
 			[attr.title]="shortcut().label + ' — duplo clique ou Enter para abrir, F2 renomeia'"
 			(focus)="takeFocus($event)"
 			(pointerdown)="select($event)"
@@ -60,7 +51,11 @@ function touches(box: TSelectionBox, shortcut: TShortcut, cell: TIconCell): bool
 			(click)="openFromKeyboard($event)"
 			(contextmenu)="openMenu($event)"
 		>
-			<lx-icon [name]="iconName()" [size]="cell().glyph" />
+			@if (entry(); as file) {
+				<lx-file-thumb [entry]="file" [iconSize]="cell().glyph" />
+			} @else {
+				<lx-icon [name]="iconName()" [size]="cell().glyph" />
+			}
 			@if (renaming()) {
 				<input
 					#field
@@ -73,7 +68,7 @@ function touches(box: TSelectionBox, shortcut: TShortcut, cell: TIconCell): bool
 					(blur)="finishRename(true)"
 				/>
 			} @else {
-				<span>{{ shortcut().label }}</span>
+				<span>{{ label() }}</span>
 			}
 		</button>
 	`,
@@ -85,13 +80,13 @@ export class DesktopIconView {
 	readonly renaming = input(false)
 	readonly rename = output<string | undefined>()
 	readonly gap = ICON_GAP
+	readonly label = computed(() => breakableLabel(this.shortcut().label))
 	readonly button = viewChild.required<ElementRef<HTMLElement>>('button')
 	readonly field = viewChild<ElementRef<HTMLInputElement>>('field')
 	readonly selected = computed(() => this.selection().has(this.shortcut().id))
-	readonly iconName = computed(() => {
-		const appIdentifier = this.shortcut().appId
-		return (appIdentifier === undefined ? undefined : APP_BY_ID.get(appIdentifier)?.icon) ?? 'ExternalLink'
-	})
+	readonly iconName = computed(() => shortcutIcon(this.shortcut()))
+	readonly entry = track(this.shortcut, (shortcut) => shortcutEntry(shortcut))
+	readonly folder = track(this.shortcut, (shortcut) => folderOfIcon(shortcut))
 	readonly shortcutIdentifier = computed(() => this.shortcut().id)
 	readonly drag = computed(() => {
 		const identifier = this.shortcutIdentifier()
@@ -115,13 +110,14 @@ export class DesktopIconView {
 		effect((onCleanup) => {
 			const element = this.button().nativeElement
 			const stopDragging = PointerUtils.drag(element, this.drag(), {})
-			const settleAfterGesture = () => this.settle()
-			element.addEventListener('pointerup', settleAfterGesture)
+			const identifier = this.shortcutIdentifier()
+			const stopFollowing = followIconDrag(element, () => identifier)
 			onCleanup(() => {
 				stopDragging()
-				element.removeEventListener('pointerup', settleAfterGesture)
+				stopFollowing()
 			})
 		})
+		effect((onCleanup) => onCleanup(mountFolderTarget(this.button().nativeElement, this.folder())))
 		effect(() => {
 			const element = this.field()?.nativeElement
 			if (element === undefined) return
@@ -141,11 +137,6 @@ export class DesktopIconView {
 		const identifier = this.shortcut().id
 		if (event.ctrlKey || event.metaKey || event.shiftKey) selectedShortcuts.set(new Set(this.selected() ? [...selection].filter((candidate) => candidate !== identifier) : [...selection, identifier]))
 		else if (!this.selected()) selectedShortcuts.set(new Set([identifier]))
-	}
-
-	settle(): void {
-		const identifier = this.shortcut().id
-		settleShortcuts(selectedShortcuts().has(identifier) ? selectedShortcuts() : new Set([identifier]), deskArea())
 	}
 
 	open(): void {
@@ -173,12 +164,7 @@ export class DesktopIconView {
 	}
 
 	openMenu(event: MouseEvent): void {
-		const targets = this.selected() ? this.selection() : new Set([this.shortcut().id])
-		openContextMenu(event, [
-			{ label: 'Abrir', run: () => this.open() },
-			{ label: 'Renomear', run: () => this.rename.emit(this.shortcut().id), disabled: targets.size > 1 },
-			{ label: targets.size > 1 ? `Remover ${targets.size} atalhos` : 'Remover atalho', run: () => removeShortcuts(targets) },
-		])
+		openContextMenu(event, shortcutActions(this.shortcut(), (identifier) => this.rename.emit(identifier)))
 	}
 }
 
@@ -218,11 +204,14 @@ export class DesktopIconsView {
 	readonly area = fromReactive(deskArea)
 	readonly selection = fromReactive(selectedShortcuts)
 	readonly cell = fromReactive(iconCell)
-	readonly snap = fromReactive(shortcutSnap)
 	readonly surface = viewChild.required<ElementRef<HTMLElement>>('surface')
 	readonly box = signal<TSelectionBox | undefined>(undefined)
 	readonly renamingId = signal<string | undefined>(undefined)
 	#kept: readonly string[] = []
+
+	constructor() {
+		effect((onCleanup) => onCleanup(mountDesktopTarget(this.surface().nativeElement)))
+	}
 
 	min = Math.min
 
@@ -305,18 +294,6 @@ export class DesktopIconsView {
 	}
 
 	openMenu(event: MouseEvent): void {
-		if (event.target !== event.currentTarget) return
-		const snap = this.snap()
-		openContextMenu(event, [
-			{ label: 'Novo atalho…', run: () => shortcutDialog.show() },
-			{ label: 'Organizar atalhos', run: () => arrangeShortcuts(deskArea()) },
-			{ label: snap ? 'Desligar alinhar à grade' : 'Alinhar à grade', run: () => shortcutSnap.set(!snap) },
-			{ label: 'Alinhar agora', run: () => alignShortcuts(deskArea()), disabled: snap },
-			{ label: 'Restaurar atalhos padrão', run: restoreDefaultShortcuts },
-			{ label: 'Papel de parede', run: () => openAppById('papel-de-parede') },
-			{ label: 'Temas', run: () => openAppById('temas') },
-			{ label: 'Configurar painel', run: () => openAppById('configuracoes') },
-			{ label: 'Bloquear tela', run: lockScreen },
-		])
+		if (event.target === event.currentTarget) openContextMenu(event, surfaceActions((identifier) => this.renamingId.set(identifier)))
 	}
 }
